@@ -768,14 +768,9 @@ class _TasbihPageState extends State<TasbihPage> {
     p.setInt('tz_lifetime', lifetime);
   }
 
-  static const _nat = MethodChannel('mp/native');
-  // صوت قطرة ماء قصير مضمّن؛ يتبع وضع الصامت في الهاتف (قناة أصوات النظام).
-  void playDrop() { try { _nat.invokeMethod('tasbihDrop').catchError((_) {}); } catch (_) {} }
-
   void tap() {
     setState(() { count++; total++; lifetime++; });
     gardenKey.currentState?.drop();
-    playDrop();
     if (target > 0 && count >= target) {
       HapticFeedback.heavyImpact();
       setState(() => count = 0);
@@ -819,10 +814,30 @@ class _TasbihPageState extends State<TasbihPage> {
                   ]),
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(tr('إجمالي اليوم: ${arabicDigits(total)}'), style: TextStyle(color: Theme.of(context).hintColor)),
-              const SizedBox(height: 14),
-              TasbihGarden(key: gardenKey, lifetime: lifetime),
+              const SizedBox(height: 12),
+              // الشجرة ترتفع خلف نص إجمالي اليوم، والنص مرسوم فوقها ومقروء بظل خفيف.
+              SizedBox(
+                width: 300,
+                height: 190,
+                child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
+                  TasbihGarden(key: gardenKey, lifetime: lifetime),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Text(
+                      tr('إجمالي اليوم: ${arabicDigits(total)}'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        shadows: [Shadow(color: Theme.of(context).scaffoldBackgroundColor, blurRadius: 6), Shadow(color: Theme.of(context).scaffoldBackgroundColor, blurRadius: 2)],
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
               ]),
             ),
           ),

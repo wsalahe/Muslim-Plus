@@ -98,7 +98,7 @@ class TasbihGardenState extends State<TasbihGarden> with SingleTickerProviderSta
         builder: (context, gv, _) => SizedBox(
           width: 260,
           height: 130,
-          child: ClipRect(child: CustomPaint(painter: GardenPainter(gv, fruitCount(widget.lifetime), _progresses))),
+          child: CustomPaint(painter: GardenPainter(gv, fruitCount(widget.lifetime), _progresses)),
         ),
       ),
       if (widget.showLabel)
@@ -196,7 +196,7 @@ class GardenPainter extends CustomPainter {
 
       // التاج والثمار
       if (isTree) {
-        final canopyR = _seg(3, 5, 10, 24);
+        final canopyR = _seg(3, 5, 10, 34);
         final cy = base.dy - stemH - canopyR * 0.35;
         final canopyP = Paint()..color = const Color(0xFF2E7D32);
         canvas.drawCircle(Offset(cx, cy), canopyR, canopyP);

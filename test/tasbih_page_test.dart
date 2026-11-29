@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran_app/main.dart';
@@ -20,12 +19,7 @@ void main() {
     Store.prefs = await SharedPreferences.getInstance();
   });
 
-  testWidgets('tap counts and plays the drop sound call', (tester) async {
-    final calls = <String>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('mp/native'), (c) async {
-      calls.add(c.method);
-      return true;
-    });
+  testWidgets('tap counts, total text sits over the garden', (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -37,13 +31,13 @@ void main() {
     await tester.tap(find.text('١'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('٢'), findsOneWidget);
-    expect(calls.where((m) => m == 'tasbihDrop').length, 2);
+    expect(find.textContaining('إجمالي اليوم'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('garden never paints above its box (cannot cover the total)', (tester) async {
+  testWidgets('garden renders', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Center(child: TasbihGarden(lifetime: 900, debugDrops: [0.3])))));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.descendant(of: find.byType(TasbihGarden), matching: find.byType(ClipRect)), findsWidgets);
+    expect(find.byType(TasbihGarden), findsOneWidget);
   });
 }

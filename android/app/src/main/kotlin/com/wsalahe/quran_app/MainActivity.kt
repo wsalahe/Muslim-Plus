@@ -35,10 +35,6 @@ class MainActivity : AudioServiceActivity() {
                         }
                         result.success(true)
                     }
-                    "tasbihDrop" -> {
-                        playDrop()
-                        result.success(true)
-                    }
                     "isIgnoringBattery" -> {
                         val pm = getSystemService(POWER_SERVICE) as PowerManager
                         result.success(pm.isIgnoringBatteryOptimizations(packageName))
@@ -108,31 +104,6 @@ class MainActivity : AudioServiceActivity() {
                 result.error("ERR", e.message, null)
             }
         }
-    }
-
-    private var dropPool: android.media.SoundPool? = null
-    private var dropId = 0
-    private var dropReady = false
-
-    // قطرة ماء قصيرة عبر SoundPool بقناة أصوات النظام: تصمت مع وضع الصامت/الاهتزاز.
-    private fun playDrop() {
-        if (dropPool == null) {
-            val attrs = android.media.AudioAttributes.Builder()
-                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-            val sp = android.media.SoundPool.Builder().setMaxStreams(4).setAudioAttributes(attrs).build()
-            sp.setOnLoadCompleteListener { pool, id, status -> if (status == 0) { dropReady = true; pool.play(id, 1f, 1f, 1, 0, 1f) } }
-            dropId = sp.load(applicationContext, R.raw.tasbih_drop, 1)
-            dropPool = sp
-        } else if (dropReady) {
-            dropPool?.play(dropId, 1f, 1f, 1, 0, 1f)
-        }
-    }
-
-    override fun onDestroy() {
-        dropPool?.release()
-        dropPool = null
-        super.onDestroy()
     }
 
     // ينسخ الملف إلى مجلد Notifications العام عبر MediaStore ليقرأه النظام كصوت إشعار (أندرويد 10+).

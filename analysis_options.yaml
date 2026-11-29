@@ -28,4 +28,3 @@ linter:
 analyzer:
   exclude:
     - screenshots/**
-    - sibha_app/**

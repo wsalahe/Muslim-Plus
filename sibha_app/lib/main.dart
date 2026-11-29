@@ -7,7 +7,6 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
-import 'garden.dart';
 
 const gold = Color(0xFFD4AF37);
 const teal = Color(0xFF0C5C5E);
@@ -132,7 +131,6 @@ class _SibhaPageState extends State<SibhaPage> {
   int kind = 0, target = 100, round = 0, lifetime = 0, today = 0;
   List<int> perKind = List.filled(kinds.length, 0);
   Map<String, dynamic> days = {};
-  final GlobalKey<TasbihGardenState> gardenKey = GlobalKey<TasbihGardenState>();
   bool pulse = false;
 
   @override
@@ -172,7 +170,6 @@ class _SibhaPageState extends State<SibhaPage> {
       perKind[kind]++;
       pulse = !pulse;
     });
-    gardenKey.currentState?.drop();
     if (target > 0 && round >= target) {
       HapticFeedback.heavyImpact();
       setState(() => round = 0);
@@ -273,33 +270,30 @@ class _SibhaPageState extends State<SibhaPage> {
                           child: AnimatedScale(
                             scale: pulse ? 1.05 : 1.0,
                             duration: const Duration(milliseconds: 90),
-                            child: Container(
-                              width: 200,
-                              height: 200,
-                              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFF1BC4A9), mint, Color(0xFF0B7C6B)])),
-                              alignment: Alignment.center,
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Text(ad(round), style: const TextStyle(fontSize: 62, color: Colors.white, fontWeight: FontWeight.bold)),
-                                Text(target == 0 ? 'دورة مفتوحة' : 'من ${ad(target)}', style: const TextStyle(fontSize: 16, color: Colors.white70)),
-                              ]),
+                            child: SizedBox(
+                              width: 210,
+                              height: 210,
+                              child: CustomPaint(
+                                painter: WellPainter(roundProg),
+                                child: Align(
+                                  alignment: const Alignment(0, 0.55),
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    Text(ad(round), style: const TextStyle(fontSize: 44, color: Colors.white, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black87, blurRadius: 6)])),
+                                    Text(target == 0 ? 'دورة مفتوحة' : 'من ${ad(target)}', style: const TextStyle(fontSize: 14, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 4)])),
+                                  ]),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(width: double.infinity, height: 70, child: CustomPaint(painter: StreamsPainter(growthOf(lifetime), lifetime > 0, roundProg))),
                   Text('اليوم: ${adg(today)}', style: const TextStyle(fontSize: 22, color: gold, fontWeight: FontWeight.bold)),
                   Text('الأرض: ${stageOf(growthOf(lifetime))}', style: const TextStyle(fontSize: 14, color: Colors.white70)),
                   Text('الإجمالي: ${adg(lifetime)} من ${adg(goal)}', style: const TextStyle(fontSize: 16, color: Colors.white)),
                   Text('(${(lifetime * 100 / goal).toStringAsFixed(lifetime * 100 / goal < 0.01 ? 6 : 3).split('').map((c) => c == '.' ? '٫' : String.fromCharCode(0x660 + int.parse(c))).join()}٪)', style: const TextStyle(fontSize: 14, color: Colors.white60)),
-                  SizedBox(
-                    width: 300,
-                    height: 190,
-                    child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
-                      TasbihGarden(key: gardenKey, lifetime: lifetime),
-                    ]),
-                  ),
                 ]),
               ),
             ),
@@ -522,4 +516,134 @@ class TreesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TreesPainter o) => o.f != f;
+}
+
+
+/// بئر حجري مرسوم: يرتفع الماء داخله مع تقدم الدورة.
+class WellPainter extends CustomPainter {
+  final double prog;
+  WellPainter(this.prog);
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height;
+    final body = Rect.fromLTWH(w * 0.12, h * 0.38, w * 0.76, h * 0.52);
+    final stone = Paint()..color = const Color(0xFF9A8F80);
+    final dark = Paint()..color = const Color(0xFF6E655A);
+    c.drawRRect(RRect.fromRectAndRadius(body, const Radius.circular(10)), stone);
+    // صفوف الحجارة
+    final line = Paint()
+      ..color = const Color(0xFF6E655A)
+      ..strokeWidth = 2;
+    for (var r = 1; r < 4; r++) {
+      final y = body.top + body.height * r / 4;
+      c.drawLine(Offset(body.left, y), Offset(body.right, y), line);
+      for (var k = 0; k < 4; k++) {
+        final x = body.left + body.width * (k + (r.isEven ? 0.5 : 0.0)) / 4;
+        if (x > body.left && x < body.right) c.drawLine(Offset(x, y - body.height / 4), Offset(x, y), line);
+      }
+    }
+    // فوهة البئر
+    final rim = Rect.fromLTWH(w * 0.08, h * 0.28, w * 0.84, h * 0.2);
+    c.drawOval(rim, Paint()..color = const Color(0xFFB8AD9C));
+    final hole = rim.deflate(8);
+    c.drawOval(hole, dark);
+    // الماء داخل الفوهة يرتفع
+    final lvl = 0.25 + 0.75 * prog.clamp(0.0, 1.0);
+    c.save();
+    c.clipPath(Path()..addOval(hole));
+    c.drawRect(Rect.fromLTWH(hole.left, hole.bottom - hole.height * lvl, hole.width, hole.height * lvl), Paint()..color = const Color(0xFF3FA9F5));
+    c.restore();
+    c.drawOval(hole, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = const Color(0xFF8A7F70));
+    // سقف صغير وبكرة
+    final post = Paint()..color = const Color(0xFF7A4B2A);
+    c.drawRect(Rect.fromLTWH(w * 0.14, h * 0.05, w * 0.05, h * 0.3), post);
+    c.drawRect(Rect.fromLTWH(w * 0.81, h * 0.05, w * 0.05, h * 0.3), post);
+    c.drawRect(Rect.fromLTWH(w * 0.10, h * 0.02, w * 0.80, h * 0.06), Paint()..color = const Color(0xFFA0622D));
+  }
+
+  @override
+  bool shouldRepaint(WellPainter o) => o.prog != prog;
+}
+
+/// الماء يخرج من شقوق الأرض تحت البئر ويجري يميناً ويساراً، وكلما زاد الاستغفار طال المجرى واخضرّت الأرض حوله.
+class StreamsPainter extends CustomPainter {
+  final double f, started, round;
+  StreamsPainter(double growth, bool st, this.round)
+      : f = growth,
+        started = st ? 1 : 0;
+  @override
+  void paint(Canvas c, Size s) {
+    final cx = s.width / 2, y0 = 8.0;
+    final crack = Paint()
+      ..color = const Color(0xFF5A3E26)
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final dir in [-1.0, 1.0]) {
+      final path = Path()..moveTo(cx + dir * 30, y0);
+      var x = cx + dir * 30, y = y0;
+      final pts = <Offset>[Offset(x, y)];
+      final half = s.width / 2 - 30;
+      final len = started == 0 ? 0.0 : (half * (0.12 + 0.88 * f) + round * 18).clamp(0.0, half);
+      var d = 0.0;
+      var i = 0;
+      while (d < len) {
+        final dx = dir * (14 + (i % 3) * 6.0);
+        final dy = (i % 2 == 0 ? 7.0 : -3.0) + 2;
+        x += dx;
+        y = (y + dy).clamp(y0, s.height - 30);
+        d += dx.abs();
+        pts.add(Offset(x, y));
+        i++;
+      }
+      // أرض خضراء حول المجرى
+      final green = Paint()..color = const Color(0xFF5DA34F).withValues(alpha: .85);
+      for (var k = 0; k < pts.length; k++) {
+        final gr = (6 + (k % 3) * 3) * (0.3 + f);
+        c.drawOval(Rect.fromCenter(center: pts[k] + const Offset(0, -2), width: gr * 3, height: gr * 1.4), green);
+        if (f > 0.35 && k % 2 == 0) {
+          final tuft = Paint()
+            ..color = const Color(0xFF3F8F4A)
+            ..strokeWidth = 2
+            ..strokeCap = StrokeCap.round;
+          c.drawLine(pts[k] + const Offset(0, -2), pts[k] + Offset(-2, -10 - 6 * f), tuft);
+          c.drawLine(pts[k] + const Offset(0, -2), pts[k] + Offset(3, -9 - 6 * f), tuft);
+        }
+      }
+      if (pts.length > 1) {
+        path.reset();
+        path.moveTo(pts.first.dx, pts.first.dy);
+        for (final p in pts.skip(1)) {
+          path.lineTo(p.dx, p.dy);
+        }
+        c.drawPath(path, crack..strokeWidth = 7);
+        c.drawPath(path, Paint()
+          ..color = const Color(0xFF3FA9F5)
+          ..strokeWidth = 4
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+        c.drawPath(path, Paint()
+          ..color = Colors.white54
+          ..strokeWidth = 1.2
+          ..style = PaintingStyle.stroke);
+      }
+    }
+    // شقوق صغيرة قبل خروج الماء
+    final base = Paint()
+      ..color = const Color(0xFF5A3E26)
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final dir in [-1.0, 1.0]) {
+      c.drawLine(Offset(cx + dir * 8, y0 - 2), Offset(cx + dir * 22, y0 + 4), base);
+      c.drawLine(Offset(cx + dir * 22, y0 + 4), Offset(cx + dir * 30, y0), base);
+    }
+  }
+
+  @override
+  bool shouldRepaint(StreamsPainter o) => o.f != f || o.started != started || o.round != round;
 }

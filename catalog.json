@@ -1,5 +1,5 @@
 {
-"catalog_version": 1796992825,
+"catalog_version": 1796993232,
 "app_build": 29,
 "min_build": 29,
 "repo": "wsalahe/Muslim-Plus",
@@ -67,6 +67,36 @@
 "p": 8,
 "size": 6883086,
 "url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/002_p8.mp4"
+},
+{
+"n": 3,
+"p": 0,
+"size": 35465550,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/003_p0.mp4"
+},
+{
+"n": 3,
+"p": 1,
+"size": 36815952,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/003_p1.mp4"
+},
+{
+"n": 3,
+"p": 2,
+"size": 42148634,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/003_p2.mp4"
+},
+{
+"n": 3,
+"p": 3,
+"size": 35524921,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/003_p3.mp4"
+},
+{
+"n": 3,
+"p": 4,
+"size": 37608874,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/abdulbasit/003_p4.mp4"
 },
 {
 "n": 4,

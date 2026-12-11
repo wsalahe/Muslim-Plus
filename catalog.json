@@ -1,5 +1,5 @@
 {
-"catalog_version": 1796981373,
+"catalog_version": 1796981568,
 "app_build": 29,
 "min_build": 29,
 "repo": "wsalahe/Muslim-Plus",
@@ -1519,6 +1519,30 @@
 "p": 0,
 "size": 12978793,
 "url": "https://github.com/wsalahe/Muslim-Plus/releases/download/minshawi/051.mp4"
+},
+{
+"n": 52,
+"p": 0,
+"size": 11192683,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/minshawi/052.mp4"
+},
+{
+"n": 53,
+"p": 0,
+"size": 12657847,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/minshawi/053.mp4"
+},
+{
+"n": 54,
+"p": 0,
+"size": 13315083,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/minshawi/054.mp4"
+},
+{
+"n": 55,
+"p": 0,
+"size": 15552693,
+"url": "https://github.com/wsalahe/Muslim-Plus/releases/download/minshawi/055.mp4"
 },
 {
 "n": 70,

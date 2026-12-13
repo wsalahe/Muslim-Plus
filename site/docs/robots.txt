@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://wsalahe.github.io/Muslim-Plus/sitemap.xml

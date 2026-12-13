@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qibla direction in your city, in degrees</title>
+<meta name="description" content="The qibla direction from cities worldwide in degrees from north, computed from each city's coordinates to the Kaaba.">
+<link rel="canonical" href="https://wsalahe.github.io/Muslim-Plus/en/tools/qibla/">
+<link rel="alternate" hreflang="ar" href="https://wsalahe.github.io/Muslim-Plus/ar/tools/qibla/"><link rel="alternate" hreflang="en" href="https://wsalahe.github.io/Muslim-Plus/en/tools/qibla/"><link rel="alternate" hreflang="x-default" href="https://wsalahe.github.io/Muslim-Plus/ar/tools/qibla/">
+<meta property="og:title" content="Qibla direction in your city, in degrees">
+<meta property="og:description" content="The qibla direction from cities worldwide in degrees from north, computed from each city's coordinates to the Kaaba.">
+<meta property="og:url" content="https://wsalahe.github.io/Muslim-Plus/en/tools/qibla/">
+<meta property="og:type" content="website">
+<style>
+:root{--g:#0c5c5e;--gold:#d4af37;--ink:#14211f;--bg:#f7f6f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:var(--g);color:#fff;padding:14px 18px}
+header a{color:#fff;text-decoration:none;font-weight:700}
+main{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.6rem;margin:.4em 0}
+h2{font-size:1.2rem;margin-top:1.6em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid #eceae2;text-align:center}
+th{background:#eef3f1;font-weight:600}
+tr:last-child td{border-bottom:0}
+.today{background:#fff8e1;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0;list-style:none}
+.grid a{display:block;background:#fff;border:1px solid #e6e3d8;border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--g);font-weight:600}
+.note{color:#5b6b68;font-size:.92rem}
+.card{background:#fff;border:1px solid #e6e3d8;border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;margin-top:10px;font-weight:600}
+input,select{width:100%;padding:9px;border:1px solid #cfd8d5;border-radius:8px;font-size:1rem;margin-top:4px}
+button{margin-top:14px;background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:1rem;font-weight:700}
+.out{margin-top:14px;font-size:1.05rem}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5b6b68;font-size:.9rem}
+nav.langs a{margin-inline-end:12px;color:#fff;text-decoration:underline;font-weight:400}
+</style>
+
+</head>
+<body>
+<header><a href="https://wsalahe.github.io/Muslim-Plus/en/">Muslim Plus</a><nav class="langs" style="margin-top:6px"><a href="https://wsalahe.github.io/Muslim-Plus/en/">Home</a> · <a href="https://wsalahe.github.io/Muslim-Plus/en/prayer-times/">Prayer times</a> · <a href="https://wsalahe.github.io/Muslim-Plus/en/tools/">Tools</a> · <a href="https://wsalahe.github.io/Muslim-Plus/ar/tools/qibla/">العربية</a></nav></header>
+<main>
+<h1>Qibla direction</h1>
+<div class="card"><label for="city">Choose your city</label>
+<select id="city" onchange="qibla()"><option value="cairo-eg">Cairo</option><option value="alexandria-eg">Alexandria</option><option value="giza-eg">Giza</option><option value="mansoura-eg">Mansoura</option><option value="mecca-sa">Mecca</option><option value="medina-sa">Medina</option><option value="riyadh-sa">Riyadh</option><option value="jeddah-sa">Jeddah</option><option value="dubai-ae">Dubai</option><option value="abu-dhabi-ae">Abu Dhabi</option><option value="doha-qa">Doha</option><option value="kuwait-city-kw">Kuwait City</option><option value="manama-bh">Manama</option><option value="muscat-om">Muscat</option><option value="amman-jo">Amman</option><option value="jerusalem-ps">Jerusalem</option><option value="beirut-lb">Beirut</option><option value="baghdad-iq">Baghdad</option><option value="casablanca-ma">Casablanca</option><option value="algiers-dz">Algiers</option><option value="tunis-tn">Tunis</option><option value="istanbul-tr">Istanbul</option><option value="london-gb">London</option><option value="paris-fr">Paris</option><option value="berlin-de">Berlin</option><option value="new-york-us">New York</option><option value="karachi-pk">Karachi</option><option value="jakarta-id">Jakarta</option><option value="kuala-lumpur-my">Kuala Lumpur</option><option value="lagos-ng">Lagos</option></select>
+<p class="out" id="qout"></p></div>
+<p>The qibla is the direction of the Kaaba in Mecca. The bearing is computed from the city's coordinates with the great-circle formula and measured clockwise from north.</p>
+<script>
+const CITIES = {"cairo-eg": {"b": 136.13727662254735, "d": "south-east"}, "alexandria-eg": {"b": 135.4368994676102, "d": "south-east"}, "giza-eg": {"b": 135.93620275448103, "d": "south-east"}, "mansoura-eg": {"b": 139.8082112778166, "d": "south-east"}, "mecca-sa": {"b": 0.0, "d": "north"}, "medina-sa": {"b": 176.29113372991617, "d": "south"}, "riyadh-sa": {"b": 243.79794579058617, "d": "south-west"}, "jeddah-sa": {"b": 96.00993016750277, "d": "east"}, "dubai-ae": {"b": 258.2312050432538, "d": "west"}, "abu-dhabi-ae": {"b": 260.17067109852337, "d": "west"}, "doha-qa": {"b": 252.6226598744559, "d": "west"}, "kuwait-city-kw": {"b": 224.61966406652365, "d": "south-west"}, "manama-bh": {"b": 246.22855689597014, "d": "south-west"}, "muscat-om": {"b": 266.44236739024456, "d": "west"}, "amman-jo": {"b": 160.70977359996323, "d": "south"}, "jerusalem-ps": {"b": 157.19022361328473, "d": "south-east"}, "beirut-lb": {"b": 161.87744051384072, "d": "south"}, "baghdad-iq": {"b": 199.81715721671063, "d": "south"}, "casablanca-ma": {"b": 93.6758205075156, "d": "east"}, "algiers-dz": {"b": 105.41025155889105, "d": "east"}, "tunis-tn": {"b": 112.66573788588619, "d": "south-east"}, "istanbul-tr": {"b": 151.62059029258205, "d": "south-east"}, "london-gb": {"b": 118.98721949633443, "d": "south-east"}, "paris-fr": {"b": 119.16313780128507, "d": "south-east"}, "berlin-de": {"b": 136.6848793542432, "d": "south-east"}, "new-york-us": {"b": 58.48170103788368, "d": "north-east"}, "karachi-pk": {"b": 267.7409955017553, "d": "west"}, "jakarta-id": {"b": 295.1517362622441, "d": "north-west"}, "kuala-lumpur-my": {"b": 292.53770818783477, "d": "north-west"}, "lagos-ng": {"b": 63.32961134253236, "d": "north-east"}};
+function qibla(){
+  const c = CITIES[document.getElementById('city').value];
+  const out = document.getElementById('qout');
+  out.textContent = c ? c.b.toFixed(1) + '° — ' + c.d : '';
+}
+</script>
+
+</main>
+<footer>
+<p>The app is completely free and ad-free: prayer times, the Quran, recitations and adhkar. <a href="https://www.muslimplus.dpdns.org/">Get the app</a></p>
+<p>Times computed via the Aladhan API · <a href="https://wsalahe.github.io/Muslim-Plus/sitemap.xml">sitemap</a></p>
+</footer>
+</body>
+</html>

@@ -6,7 +6,7 @@ guessing.
 """
 import json
 
-SITE = 'https://wsalahe.github.io/Muslim-Plus'
+SITE = 'https://muslimplus.pages.dev'
 
 
 def _shell(lang, slug, title, desc, body, tools_page):

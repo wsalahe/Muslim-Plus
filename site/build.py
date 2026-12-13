@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'docs')
 CACHE = os.path.join(ROOT, 'data', 'cache')
-SITE = 'https://wsalahe.github.io/Muslim-Plus'
+SITE = 'https://muslimplus.pages.dev'
 APP = 'https://www.muslimplus.dpdns.org'
 UA = {'User-Agent': 'curl/8.0'}
 CLOCK_JS = open(os.path.join(ROOT, 'clock.js'), encoding='utf-8').read().strip()

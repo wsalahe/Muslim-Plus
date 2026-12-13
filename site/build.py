@@ -197,6 +197,23 @@ def city_page(city, lang, data):
         for k, label in pairs)
     head_cells = ''.join(f'<th>{label}</th>' for _, label in pairs)
 
+    siblings = [c for c in CITIES
+                if c.get('country_en') == city.get('country_en') and c['slug'] != slug]
+    sib_links = ''.join(
+        f'<li><a href="{SITE}/{lang}/prayer-times/{c["slug"]}/">'
+        f'{(c["ar"] if lang == "ar" else c["en"])}</a></li>' for c in siblings[:12])
+    all_cities = f'{SITE}/{lang}/prayer-times/'
+    ld = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+                     'itemListElement': [
+                         {'@type': 'ListItem', 'position': 1,
+                          'name': 'الرئيسية' if lang == 'ar' else 'Home',
+                          'item': f'{SITE}/{lang}/'},
+                         {'@type': 'ListItem', 'position': 2,
+                          'name': 'مواقيت الصلاة' if lang == 'ar' else 'Prayer times',
+                          'item': all_cities},
+                         {'@type': 'ListItem', 'position': 3, 'name': name,
+                          'item': canonical}]}, ensure_ascii=False)
+    extra_head = f'<script type="application/ld+json">{ld}</script>'
     labels = json.dumps({k: label for k, label in pairs}, ensure_ascii=False)
     clock_js = '<script>' + CLOCK_JS.replace(
         '__TZ__', json.dumps(tz)).replace('__LANG__', json.dumps(lang)
@@ -231,6 +248,9 @@ def city_page(city, lang, data):
 <h2>جدول مواقيت شهر {month_name} {year}</h2>
 <table><tr><th>اليوم</th>{head_cells}<th>هجري</th></tr>{month_rows}</table>
 <p class="note">المواقيت محسوبة بطريقة رابطة العالم الإسلامي (method 5) عبر Aladhan API، وقد تختلف دقائق قليلة عن مسجدك بحسب طريقة الحساب المحلية. تطبيق مسلم بلس يعرض المواقيت حسب موقعك تلقائيًا مع تنبيه الأذان.</p>
+<h2>مدن أخرى في {country}</h2>
+<ul class="grid">{sib_links or '<li><a href="%s">كل المدن</a></li>' % all_cities}</ul>
+<p><a href="{all_cities}">مواقيت الصلاة في كل المدن</a> · <a href="{SITE}/ar/tools/">الأدوات الإسلامية</a></p>
 """
     else:
         title = f'Prayer times in {name} today and for {month_name} {year}'
@@ -251,9 +271,12 @@ def city_page(city, lang, data):
 <h2>Prayer times for {month_name} {year}</h2>
 <table><tr><th>Date</th>{head_cells}<th>Hijri</th></tr>{month_rows}</table>
 <p class="note">Times are computed with the Muslim World League method (method 5) via the Aladhan API and can differ by a few minutes from your local mosque depending on the calculation method it uses. The Muslim Plus app shows times for your own location with the adhan alert.</p>
+<h2>Other cities in {country}</h2>
+<ul class="grid">{sib_links or '<li><a href="%s">All cities</a></li>' % all_cities}</ul>
+<p><a href="{all_cities}">Prayer times in every city</a> · <a href="{SITE}/en/tools/">Islamic tools</a></p>
 """
     write(f'{lang}/prayer-times/{slug}/index.html',
-          page(lang, title, desc, body, canonical, alts))
+          page(lang, title, desc, body, canonical, alts, extra_head))
     return canonical
 
 
@@ -284,24 +307,57 @@ def tool_page(lang, slug, title, desc, body):
     canonical = f'{SITE}/{lang}/tools/{slug}/'
     alts = {'ar': f'{SITE}/ar/tools/{slug}/', 'en': f'{SITE}/en/tools/{slug}/',
             'x-default': f'{SITE}/ar/tools/{slug}/'}
-    write(f'{lang}/tools/{slug}/index.html', page(lang, title, desc, body, canonical, alts))
+    others = ''.join(
+        f'<li><a href="{SITE}/{lang}/tools/{m[0]}/">{(m[1] if lang == "ar" else m[2])}</a></li>'
+        for m in TOOLS_META if m[0] != slug)
+    times = f'{SITE}/{lang}/prayer-times/'
+    if lang == 'ar':
+        cross = (f'<h2>أدوات أخرى</h2><ul class="grid">{others}</ul>'
+                 f'<p><a href="{times}">مواقيت الصلاة في مدن العالم</a> · '
+                 f'<a href="{APP}/">تطبيق مسلم بلس</a></p>')
+        crumb = ['الرئيسية', 'الأدوات']
+    else:
+        cross = (f'<h2>Other tools</h2><ul class="grid">{others}</ul>'
+                 f'<p><a href="{times}">Prayer times in cities worldwide</a> · '
+                 f'<a href="{APP}/">the Muslim Plus app</a></p>')
+        crumb = ['Home', 'Tools']
+    ld = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+                     'itemListElement': [
+                         {'@type': 'ListItem', 'position': 1, 'name': crumb[0],
+                          'item': f'{SITE}/{lang}/'},
+                         {'@type': 'ListItem', 'position': 2, 'name': crumb[1],
+                          'item': f'{SITE}/{lang}/tools/'},
+                         {'@type': 'ListItem', 'position': 3, 'name': title,
+                          'item': canonical}]}, ensure_ascii=False)
+    extra = f'<script type="application/ld+json">{ld}</script>'
+    write(f'{lang}/tools/{slug}/index.html',
+          page(lang, title, desc, body + cross, canonical, alts, extra))
     return canonical
 
 
+TOOLS_META = [
+    ('hijri-calendar', 'التقويم الهجري', 'Hijri calendar',
+     'تحويل التاريخ الهجري والميلادي ومعرفة الشهر الهجري اليوم.',
+     "Convert between Hijri and Gregorian dates and see today's Hijri date."),
+    ('qibla', 'اتجاه القبلة', 'Qibla direction',
+     'اتجاه القبلة من مدينتك بالدرجات وشرح طريقة الحساب.',
+     'The qibla direction from your city in degrees, with how it is computed.'),
+    ('zakat', 'حاسبة الزكاة', 'Zakat calculator',
+     'احسب زكاة المال والذهب والفضة بنصاب اليوم.',
+     "Work out zakat on cash, gold and silver against today's nisab."),
+    ('inheritance', 'حاسبة المواريث', 'Inheritance calculator',
+     'توزيع التركة على الورثة حسب الفروض الشرعية.',
+     'Distribute an estate among heirs by the fixed shares.'),
+    ('tasbih', 'المسبحة الإلكترونية', 'Digital tasbih',
+     'عدّ التسبيح والاستغفار مع حفظ العدد في متصفحك.',
+     'Count tasbih and istighfar, kept in your browser.'),
+]
+
+
 def tools_index(lang):
-    t = [('hijri-calendar', 'التقويم الهجري', 'Hijri calendar', 'تحويل التاريخ الهجري والميلادي ومعرفة الشهر الهجري اليوم.',
-          'Convert between Hijri and Gregorian dates and see today\'s Hijri date.'),
-         ('qibla', 'اتجاه القبلة', 'Qibla direction', 'اتجاه القبلة من مدينتك بالدرجات وشرح طريقة الحساب.',
-          'The qibla direction from your city in degrees, with how it is computed.'),
-         ('zakat', 'حاسبة الزكاة', 'Zakat calculator', 'احسب زكاة المال والذهب والفضة بنصاب اليوم.',
-          'Work out zakat on cash, gold and silver against today\'s nisab.'),
-         ('inheritance', 'حاسبة المواريث', 'Inheritance calculator', 'توزيع التركة على الورثة حسب الفروض الشرعية.',
-          'Distribute an estate among heirs by the fixed shares.'),
-         ('tasbih', 'المسبحة الإلكترونية', 'Digital tasbih', 'عدّ التسبيح والاستغفار مع حفظ العدد في متصفحك.',
-          'Count tasbih and istighfar, kept in your browser.')]
     items = ''.join(
-        f'<li><a href="{SITE}/{lang}/tools/{s}/">{(x[1] if lang == "ar" else x[2])}</a></li>'
-        for s, x in [(x[0], x) for x in t])
+        f'<li><a href="{SITE}/{lang}/tools/{m[0]}/">{(m[1] if lang == "ar" else m[2])}</a></li>'
+        for m in TOOLS_META)
     title = 'أدوات إسلامية' if lang == 'ar' else 'Islamic tools'
     desc = ('حاسبات وأدوات إسلامية مجانية: التقويم الهجري، القبلة، الزكاة، المواريث، والمسبحة.'
             if lang == 'ar' else

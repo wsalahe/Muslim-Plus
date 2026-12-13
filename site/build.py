@@ -77,9 +77,16 @@ def month_data(city, year, month):
         return json.load(open(path, encoding='utf-8'))
     q = urllib.parse.urlencode({'city': city['en'], 'country': city['country_en'],
                                 'method': city.get('method', 5)})
-    data = fetch(f'https://api.aladhan.com/v1/calendarByCity/{year}/{month}?{q}')
+    try:
+        data = fetch(f'https://api.aladhan.com/v1/calendarByCity/{year}/{month}?{q}')
+    except Exception as e:  # noqa: BLE001
+        print('skip', city['slug'], e)
+        return None
+    if not data.get('data'):
+        print('skip', city['slug'], 'no data')
+        return None
     json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False)
-    time.sleep(0.4)
+    time.sleep(0.15)
     return data
 
 
@@ -330,8 +337,12 @@ def main():
         urls.append(cities_index(lang))
         urls.append(tools_index(lang))
         urls.extend(toolmod.build_all(lang, tool_page, CITIES, today_hijri, today_greg))
+    built = []
     for c in cities:
         data = month_data(c, now.year, now.month)
+        if data is None:
+            continue
+        built.append(c)
         for lang in ('ar', 'en'):
             urls.append(city_page(c, lang, data))
     # redirect root to Arabic home
@@ -346,7 +357,7 @@ def main():
     write('sitemap.xml',
           f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>')
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-    print(json.dumps({'pages': len(urls) + 1, 'cities': len(cities),
+    print(json.dumps({'pages': len(urls) + 1, 'cities': len(built),
                       'month': f'{now.year}-{now.month:02d}'}))
 
 

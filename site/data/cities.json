@@ -1,32 +1,1109 @@
 [
-  {"slug": "cairo-eg", "ar": "القاهرة", "en": "Cairo", "country_ar": "مصر", "country_en": "Egypt", "lat": 30.0444, "lon": 31.2357},
-  {"slug": "alexandria-eg", "ar": "الإسكندرية", "en": "Alexandria", "country_ar": "مصر", "country_en": "Egypt", "lat": 31.2001, "lon": 29.9187},
-  {"slug": "giza-eg", "ar": "الجيزة", "en": "Giza", "country_ar": "مصر", "country_en": "Egypt", "lat": 30.0131, "lon": 31.2089},
-  {"slug": "mansoura-eg", "ar": "المنصورة", "en": "Mansoura", "country_ar": "مصر", "country_en": "Egypt", "lat": 31.0409, "lon": 31.3785},
-  {"slug": "mecca-sa", "ar": "مكة المكرمة", "en": "Mecca", "country_ar": "السعودية", "country_en": "Saudi Arabia", "lat": 21.4225, "lon": 39.8262},
-  {"slug": "medina-sa", "ar": "المدينة المنورة", "en": "Medina", "country_ar": "السعودية", "country_en": "Saudi Arabia", "lat": 24.4686, "lon": 39.6142},
-  {"slug": "riyadh-sa", "ar": "الرياض", "en": "Riyadh", "country_ar": "السعودية", "country_en": "Saudi Arabia", "lat": 24.7136, "lon": 46.6753},
-  {"slug": "jeddah-sa", "ar": "جدة", "en": "Jeddah", "country_ar": "السعودية", "country_en": "Saudi Arabia", "lat": 21.4858, "lon": 39.1925},
-  {"slug": "dubai-ae", "ar": "دبي", "en": "Dubai", "country_ar": "الإمارات", "country_en": "United Arab Emirates", "lat": 25.2048, "lon": 55.2708},
-  {"slug": "abu-dhabi-ae", "ar": "أبو ظبي", "en": "Abu Dhabi", "country_ar": "الإمارات", "country_en": "United Arab Emirates", "lat": 24.4539, "lon": 54.3773},
-  {"slug": "doha-qa", "ar": "الدوحة", "en": "Doha", "country_ar": "قطر", "country_en": "Qatar", "lat": 25.2854, "lon": 51.5310},
-  {"slug": "kuwait-city-kw", "ar": "مدينة الكويت", "en": "Kuwait City", "country_ar": "الكويت", "country_en": "Kuwait", "lat": 29.3759, "lon": 47.9774},
-  {"slug": "manama-bh", "ar": "المنامة", "en": "Manama", "country_ar": "البحرين", "country_en": "Bahrain", "lat": 26.2285, "lon": 50.5860},
-  {"slug": "muscat-om", "ar": "مسقط", "en": "Muscat", "country_ar": "عمان", "country_en": "Oman", "lat": 23.5880, "lon": 58.3829},
-  {"slug": "amman-jo", "ar": "عمّان", "en": "Amman", "country_ar": "الأردن", "country_en": "Jordan", "lat": 31.9539, "lon": 35.9106},
-  {"slug": "jerusalem-ps", "ar": "القدس", "en": "Jerusalem", "country_ar": "فلسطين", "country_en": "Palestine", "lat": 31.7683, "lon": 35.2137},
-  {"slug": "beirut-lb", "ar": "بيروت", "en": "Beirut", "country_ar": "لبنان", "country_en": "Lebanon", "lat": 33.8938, "lon": 35.5018},
-  {"slug": "baghdad-iq", "ar": "بغداد", "en": "Baghdad", "country_ar": "العراق", "country_en": "Iraq", "lat": 33.3152, "lon": 44.3661},
-  {"slug": "casablanca-ma", "ar": "الدار البيضاء", "en": "Casablanca", "country_ar": "المغرب", "country_en": "Morocco", "lat": 33.5731, "lon": -7.5898},
-  {"slug": "algiers-dz", "ar": "الجزائر", "en": "Algiers", "country_ar": "الجزائر", "country_en": "Algeria", "lat": 36.7538, "lon": 3.0588},
-  {"slug": "tunis-tn", "ar": "تونس", "en": "Tunis", "country_ar": "تونس", "country_en": "Tunisia", "lat": 36.8065, "lon": 10.1815},
-  {"slug": "istanbul-tr", "ar": "إستانبول", "en": "Istanbul", "country_ar": "تركيا", "country_en": "Turkey", "lat": 41.0082, "lon": 28.9784},
-  {"slug": "london-gb", "ar": "لندن", "en": "London", "country_ar": "بريطانيا", "country_en": "United Kingdom", "lat": 51.5074, "lon": -0.1278},
-  {"slug": "paris-fr", "ar": "باريس", "en": "Paris", "country_ar": "فرنسا", "country_en": "France", "lat": 48.8566, "lon": 2.3522},
-  {"slug": "berlin-de", "ar": "برلين", "en": "Berlin", "country_ar": "ألمانيا", "country_en": "Germany", "lat": 52.5200, "lon": 13.4050},
-  {"slug": "new-york-us", "ar": "نيويورك", "en": "New York", "country_ar": "الولايات المتحدة", "country_en": "United States", "lat": 40.7128, "lon": -74.0060},
-  {"slug": "karachi-pk", "ar": "كراتشي", "en": "Karachi", "country_ar": "باكستان", "country_en": "Pakistan", "lat": 24.8607, "lon": 67.0011},
-  {"slug": "jakarta-id", "ar": "جاكرتا", "en": "Jakarta", "country_ar": "إندونيسيا", "country_en": "Indonesia", "lat": -6.2088, "lon": 106.8456},
-  {"slug": "kuala-lumpur-my", "ar": "كوالالمبور", "en": "Kuala Lumpur", "country_ar": "ماليزيا", "country_en": "Malaysia", "lat": 3.1390, "lon": 101.6869},
-  {"slug": "lagos-ng", "ar": "لاغوس", "en": "Lagos", "country_ar": "نيجيريا", "country_en": "Nigeria", "lat": 6.5244, "lon": 3.3792}
+ {
+  "slug": "cairo-eg",
+  "ar": "القاهرة",
+  "en": "Cairo",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 30.0444,
+  "lon": 31.2357
+ },
+ {
+  "slug": "alexandria-eg",
+  "ar": "الإسكندرية",
+  "en": "Alexandria",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 31.2001,
+  "lon": 29.9187
+ },
+ {
+  "slug": "giza-eg",
+  "ar": "الجيزة",
+  "en": "Giza",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 30.0131,
+  "lon": 31.2089
+ },
+ {
+  "slug": "mansoura-eg",
+  "ar": "المنصورة",
+  "en": "Mansoura",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 31.0409,
+  "lon": 31.3785
+ },
+ {
+  "slug": "mecca-sa",
+  "ar": "مكة المكرمة",
+  "en": "Mecca",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 21.4225,
+  "lon": 39.8262
+ },
+ {
+  "slug": "medina-sa",
+  "ar": "المدينة المنورة",
+  "en": "Medina",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 24.4686,
+  "lon": 39.6142
+ },
+ {
+  "slug": "riyadh-sa",
+  "ar": "الرياض",
+  "en": "Riyadh",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 24.7136,
+  "lon": 46.6753
+ },
+ {
+  "slug": "jeddah-sa",
+  "ar": "جدة",
+  "en": "Jeddah",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 21.4858,
+  "lon": 39.1925
+ },
+ {
+  "slug": "dubai-ae",
+  "ar": "دبي",
+  "en": "Dubai",
+  "country_ar": "الإمارات",
+  "country_en": "United Arab Emirates",
+  "lat": 25.2048,
+  "lon": 55.2708
+ },
+ {
+  "slug": "abu-dhabi-ae",
+  "ar": "أبو ظبي",
+  "en": "Abu Dhabi",
+  "country_ar": "الإمارات",
+  "country_en": "United Arab Emirates",
+  "lat": 24.4539,
+  "lon": 54.3773
+ },
+ {
+  "slug": "doha-qa",
+  "ar": "الدوحة",
+  "en": "Doha",
+  "country_ar": "قطر",
+  "country_en": "Qatar",
+  "lat": 25.2854,
+  "lon": 51.531
+ },
+ {
+  "slug": "kuwait-city-kw",
+  "ar": "مدينة الكويت",
+  "en": "Kuwait City",
+  "country_ar": "الكويت",
+  "country_en": "Kuwait",
+  "lat": 29.3759,
+  "lon": 47.9774
+ },
+ {
+  "slug": "manama-bh",
+  "ar": "المنامة",
+  "en": "Manama",
+  "country_ar": "البحرين",
+  "country_en": "Bahrain",
+  "lat": 26.2285,
+  "lon": 50.586
+ },
+ {
+  "slug": "muscat-om",
+  "ar": "مسقط",
+  "en": "Muscat",
+  "country_ar": "عمان",
+  "country_en": "Oman",
+  "lat": 23.588,
+  "lon": 58.3829
+ },
+ {
+  "slug": "amman-jo",
+  "ar": "عمّان",
+  "en": "Amman",
+  "country_ar": "الأردن",
+  "country_en": "Jordan",
+  "lat": 31.9539,
+  "lon": 35.9106
+ },
+ {
+  "slug": "jerusalem-ps",
+  "ar": "القدس",
+  "en": "Jerusalem",
+  "country_ar": "فلسطين",
+  "country_en": "Palestine",
+  "lat": 31.7683,
+  "lon": 35.2137
+ },
+ {
+  "slug": "beirut-lb",
+  "ar": "بيروت",
+  "en": "Beirut",
+  "country_ar": "لبنان",
+  "country_en": "Lebanon",
+  "lat": 33.8938,
+  "lon": 35.5018
+ },
+ {
+  "slug": "baghdad-iq",
+  "ar": "بغداد",
+  "en": "Baghdad",
+  "country_ar": "العراق",
+  "country_en": "Iraq",
+  "lat": 33.3152,
+  "lon": 44.3661
+ },
+ {
+  "slug": "casablanca-ma",
+  "ar": "الدار البيضاء",
+  "en": "Casablanca",
+  "country_ar": "المغرب",
+  "country_en": "Morocco",
+  "lat": 33.5731,
+  "lon": -7.5898
+ },
+ {
+  "slug": "algiers-dz",
+  "ar": "الجزائر",
+  "en": "Algiers",
+  "country_ar": "الجزائر",
+  "country_en": "Algeria",
+  "lat": 36.7538,
+  "lon": 3.0588
+ },
+ {
+  "slug": "tunis-tn",
+  "ar": "تونس",
+  "en": "Tunis",
+  "country_ar": "تونس",
+  "country_en": "Tunisia",
+  "lat": 36.8065,
+  "lon": 10.1815
+ },
+ {
+  "slug": "istanbul-tr",
+  "ar": "إستانبول",
+  "en": "Istanbul",
+  "country_ar": "تركيا",
+  "country_en": "Turkey",
+  "lat": 41.0082,
+  "lon": 28.9784
+ },
+ {
+  "slug": "london-gb",
+  "ar": "لندن",
+  "en": "London",
+  "country_ar": "بريطانيا",
+  "country_en": "United Kingdom",
+  "lat": 51.5074,
+  "lon": -0.1278
+ },
+ {
+  "slug": "paris-fr",
+  "ar": "باريس",
+  "en": "Paris",
+  "country_ar": "فرنسا",
+  "country_en": "France",
+  "lat": 48.8566,
+  "lon": 2.3522
+ },
+ {
+  "slug": "berlin-de",
+  "ar": "برلين",
+  "en": "Berlin",
+  "country_ar": "ألمانيا",
+  "country_en": "Germany",
+  "lat": 52.52,
+  "lon": 13.405
+ },
+ {
+  "slug": "new-york-us",
+  "ar": "نيويورك",
+  "en": "New York",
+  "country_ar": "الولايات المتحدة",
+  "country_en": "United States",
+  "lat": 40.7128,
+  "lon": -74.006
+ },
+ {
+  "slug": "karachi-pk",
+  "ar": "كراتشي",
+  "en": "Karachi",
+  "country_ar": "باكستان",
+  "country_en": "Pakistan",
+  "lat": 24.8607,
+  "lon": 67.0011
+ },
+ {
+  "slug": "jakarta-id",
+  "ar": "جاكرتا",
+  "en": "Jakarta",
+  "country_ar": "إندونيسيا",
+  "country_en": "Indonesia",
+  "lat": -6.2088,
+  "lon": 106.8456
+ },
+ {
+  "slug": "kuala-lumpur-my",
+  "ar": "كوالالمبور",
+  "en": "Kuala Lumpur",
+  "country_ar": "ماليزيا",
+  "country_en": "Malaysia",
+  "lat": 3.139,
+  "lon": 101.6869
+ },
+ {
+  "slug": "lagos-ng",
+  "ar": "لاغوس",
+  "en": "Lagos",
+  "country_ar": "نيجيريا",
+  "country_en": "Nigeria",
+  "lat": 6.5244,
+  "lon": 3.3792
+ },
+ {
+  "slug": "tanta-eg",
+  "ar": "طنطا",
+  "en": "Tanta",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 30.7865,
+  "lon": 31.0004
+ },
+ {
+  "slug": "aswan-eg",
+  "ar": "أسوان",
+  "en": "Aswan",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 24.0889,
+  "lon": 32.8998
+ },
+ {
+  "slug": "luxor-eg",
+  "ar": "الأقصر",
+  "en": "Luxor",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 25.6872,
+  "lon": 32.6396
+ },
+ {
+  "slug": "port-said-eg",
+  "ar": "بورسعيد",
+  "en": "Port Said",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 31.2653,
+  "lon": 32.3019
+ },
+ {
+  "slug": "suez-eg",
+  "ar": "السويس",
+  "en": "Suez",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 29.9668,
+  "lon": 32.5498
+ },
+ {
+  "slug": "assiut-eg",
+  "ar": "أسيوط",
+  "en": "Asyut",
+  "country_ar": "مصر",
+  "country_en": "Egypt",
+  "lat": 27.1809,
+  "lon": 31.1837
+ },
+ {
+  "slug": "taif-sa",
+  "ar": "الطائف",
+  "en": "Taif",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 21.2703,
+  "lon": 40.4158
+ },
+ {
+  "slug": "dammam-sa",
+  "ar": "الدمام",
+  "en": "Dammam",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 26.4207,
+  "lon": 50.0888
+ },
+ {
+  "slug": "abha-sa",
+  "ar": "أبها",
+  "en": "Abha",
+  "country_ar": "السعودية",
+  "country_en": "Saudi Arabia",
+  "lat": 18.2164,
+  "lon": 42.5053
+ },
+ {
+  "slug": "sharjah-ae",
+  "ar": "الشارقة",
+  "en": "Sharjah",
+  "country_ar": "الإمارات",
+  "country_en": "United Arab Emirates",
+  "lat": 25.3463,
+  "lon": 55.4209
+ },
+ {
+  "slug": "ajman-ae",
+  "ar": "عجمان",
+  "en": "Ajman",
+  "country_ar": "الإمارات",
+  "country_en": "United Arab Emirates",
+  "lat": 25.4052,
+  "lon": 55.5136
+ },
+ {
+  "slug": "salalah-om",
+  "ar": "صلالة",
+  "en": "Salalah",
+  "country_ar": "عمان",
+  "country_en": "Oman",
+  "lat": 17.0151,
+  "lon": 54.0924
+ },
+ {
+  "slug": "sanaa-ye",
+  "ar": "صنعاء",
+  "en": "Sanaa",
+  "country_ar": "اليمن",
+  "country_en": "Yemen",
+  "lat": 15.3694,
+  "lon": 44.191
+ },
+ {
+  "slug": "aden-ye",
+  "ar": "عدن",
+  "en": "Aden",
+  "country_ar": "اليمن",
+  "country_en": "Yemen",
+  "lat": 12.7855,
+  "lon": 45.0187
+ },
+ {
+  "slug": "khartoum-sd",
+  "ar": "الخرطوم",
+  "en": "Khartoum",
+  "country_ar": "السودان",
+  "country_en": "Sudan",
+  "lat": 15.5007,
+  "lon": 32.5599
+ },
+ {
+  "slug": "mogadishu-so",
+  "ar": "مقديشو",
+  "en": "Mogadishu",
+  "country_ar": "الصومال",
+  "country_en": "Somalia",
+  "lat": 2.0469,
+  "lon": 45.3182
+ },
+ {
+  "slug": "tripoli-ly",
+  "ar": "طرابلس",
+  "en": "Tripoli",
+  "country_ar": "ليبيا",
+  "country_en": "Libya",
+  "lat": 32.8872,
+  "lon": 13.1913
+ },
+ {
+  "slug": "benghazi-ly",
+  "ar": "بنغازي",
+  "en": "Benghazi",
+  "country_ar": "ليبيا",
+  "country_en": "Libya",
+  "lat": 32.1167,
+  "lon": 20.0667
+ },
+ {
+  "slug": "rabat-ma",
+  "ar": "الرباط",
+  "en": "Rabat",
+  "country_ar": "المغرب",
+  "country_en": "Morocco",
+  "lat": 34.0209,
+  "lon": -6.8416
+ },
+ {
+  "slug": "marrakesh-ma",
+  "ar": "مراكش",
+  "en": "Marrakesh",
+  "country_ar": "المغرب",
+  "country_en": "Morocco",
+  "lat": 31.6295,
+  "lon": -7.9811
+ },
+ {
+  "slug": "fes-ma",
+  "ar": "فاس",
+  "en": "Fes",
+  "country_ar": "المغرب",
+  "country_en": "Morocco",
+  "lat": 34.0181,
+  "lon": -5.0078
+ },
+ {
+  "slug": "oran-dz",
+  "ar": "وهران",
+  "en": "Oran",
+  "country_ar": "الجزائر",
+  "country_en": "Algeria",
+  "lat": 35.6971,
+  "lon": -0.6308
+ },
+ {
+  "slug": "constantine-dz",
+  "ar": "قسنطينة",
+  "en": "Constantine",
+  "country_ar": "الجزائر",
+  "country_en": "Algeria",
+  "lat": 36.365,
+  "lon": 6.6147
+ },
+ {
+  "slug": "sfax-tn",
+  "ar": "صفاقس",
+  "en": "Sfax",
+  "country_ar": "تونس",
+  "country_en": "Tunisia",
+  "lat": 34.7406,
+  "lon": 10.7603
+ },
+ {
+  "slug": "nouakchott-mr",
+  "ar": "نواكشوط",
+  "en": "Nouakchott",
+  "country_ar": "موريتانيا",
+  "country_en": "Mauritania",
+  "lat": 18.0735,
+  "lon": -15.9582
+ },
+ {
+  "slug": "dakar-sn",
+  "ar": "داكار",
+  "en": "Dakar",
+  "country_ar": "السنغال",
+  "country_en": "Senegal",
+  "lat": 14.7167,
+  "lon": -17.4677
+ },
+ {
+  "slug": "bamako-ml",
+  "ar": "باماكو",
+  "en": "Bamako",
+  "country_ar": "مالي",
+  "country_en": "Mali",
+  "lat": 12.6392,
+  "lon": -8.0029
+ },
+ {
+  "slug": "niamey-ne",
+  "ar": "نيامي",
+  "en": "Niamey",
+  "country_ar": "النيجر",
+  "country_en": "Niger",
+  "lat": 13.5116,
+  "lon": 2.1254
+ },
+ {
+  "slug": "kaduna-ng",
+  "ar": "كادونا",
+  "en": "Kaduna",
+  "country_ar": "نيجيريا",
+  "country_en": "Nigeria",
+  "lat": 10.5222,
+  "lon": 7.4383
+ },
+ {
+  "slug": "kano-ng",
+  "ar": "كانو",
+  "en": "Kano",
+  "country_ar": "نيجيريا",
+  "country_en": "Nigeria",
+  "lat": 12.0022,
+  "lon": 8.592
+ },
+ {
+  "slug": "abuja-ng",
+  "ar": "أبوجا",
+  "en": "Abuja",
+  "country_ar": "نيجيريا",
+  "country_en": "Nigeria",
+  "lat": 9.0765,
+  "lon": 7.3986
+ },
+ {
+  "slug": "addis-ababa-et",
+  "ar": "أديس أبابا",
+  "en": "Addis Ababa",
+  "country_ar": "إثيوبيا",
+  "country_en": "Ethiopia",
+  "lat": 9.03,
+  "lon": 38.74
+ },
+ {
+  "slug": "nairobi-ke",
+  "ar": "نيروبي",
+  "en": "Nairobi",
+  "country_ar": "كينيا",
+  "country_en": "Kenya",
+  "lat": -1.2921,
+  "lon": 36.8219
+ },
+ {
+  "slug": "dar-es-salaam-tz",
+  "ar": "دار السلام",
+  "en": "Dar es Salaam",
+  "country_ar": "تنزانيا",
+  "country_en": "Tanzania",
+  "lat": -6.7924,
+  "lon": 39.2083
+ },
+ {
+  "slug": "kampala-ug",
+  "ar": "كمبالا",
+  "en": "Kampala",
+  "country_ar": "أوغندا",
+  "country_en": "Uganda",
+  "lat": 0.3476,
+  "lon": 32.5825
+ },
+ {
+  "slug": "johannesburg-za",
+  "ar": "جوهانسبرغ",
+  "en": "Johannesburg",
+  "country_ar": "جنوب أفريقيا",
+  "country_en": "South Africa",
+  "lat": -26.2041,
+  "lon": 28.0473
+ },
+ {
+  "slug": "cape-town-za",
+  "ar": "كيب تاون",
+  "en": "Cape Town",
+  "country_ar": "جنوب أفريقيا",
+  "country_en": "South Africa",
+  "lat": -33.9249,
+  "lon": 18.4241
+ },
+ {
+  "slug": "moscow-ru",
+  "ar": "موسكو",
+  "en": "Moscow",
+  "country_ar": "روسيا",
+  "country_en": "Russia",
+  "lat": 55.7558,
+  "lon": 37.6173
+ },
+ {
+  "slug": "kazan-ru",
+  "ar": "قازان",
+  "en": "Kazan",
+  "country_ar": "روسيا",
+  "country_en": "Russia",
+  "lat": 55.7963,
+  "lon": 49.1088
+ },
+ {
+  "slug": "grozny-ru",
+  "ar": "غروزني",
+  "en": "Grozny",
+  "country_ar": "روسيا",
+  "country_en": "Russia",
+  "lat": 43.3169,
+  "lon": 45.6981
+ },
+ {
+  "slug": "baku-az",
+  "ar": "باكو",
+  "en": "Baku",
+  "country_ar": "أذربيجان",
+  "country_en": "Azerbaijan",
+  "lat": 40.4093,
+  "lon": 49.8671
+ },
+ {
+  "slug": "tashkent-uz",
+  "ar": "طشقند",
+  "en": "Tashkent",
+  "country_ar": "أوزبكستان",
+  "country_en": "Uzbekistan",
+  "lat": 41.2995,
+  "lon": 69.2401
+ },
+ {
+  "slug": "samarkand-uz",
+  "ar": "سمرقند",
+  "en": "Samarkand",
+  "country_ar": "أوزبكستان",
+  "country_en": "Uzbekistan",
+  "lat": 39.627,
+  "lon": 66.975
+ },
+ {
+  "slug": "almaty-kz",
+  "ar": "ألماتي",
+  "en": "Almaty",
+  "country_ar": "كازاخستان",
+  "country_en": "Kazakhstan",
+  "lat": 43.222,
+  "lon": 76.8512
+ },
+ {
+  "slug": "bishkek-kg",
+  "ar": "بيشكك",
+  "en": "Bishkek",
+  "country_ar": "قيرغيزستان",
+  "country_en": "Kyrgyzstan",
+  "lat": 42.8746,
+  "lon": 74.5698
+ },
+ {
+  "slug": "dushanbe-tj",
+  "ar": "دوشنبه",
+  "en": "Dushanbe",
+  "country_ar": "طاجيكستان",
+  "country_en": "Tajikistan",
+  "lat": 38.5598,
+  "lon": 68.787
+ },
+ {
+  "slug": "kabul-af",
+  "ar": "كابل",
+  "en": "Kabul",
+  "country_ar": "أفغانستان",
+  "country_en": "Afghanistan",
+  "lat": 34.5553,
+  "lon": 69.2075
+ },
+ {
+  "slug": "lahore-pk",
+  "ar": "لاهور",
+  "en": "Lahore",
+  "country_ar": "باكستان",
+  "country_en": "Pakistan",
+  "lat": 31.5204,
+  "lon": 74.3587
+ },
+ {
+  "slug": "islamabad-pk",
+  "ar": "إسلام آباد",
+  "en": "Islamabad",
+  "country_ar": "باكستان",
+  "country_en": "Pakistan",
+  "lat": 33.6844,
+  "lon": 73.0479
+ },
+ {
+  "slug": "peshawar-pk",
+  "ar": "بيشاور",
+  "en": "Peshawar",
+  "country_ar": "باكستان",
+  "country_en": "Pakistan",
+  "lat": 34.0151,
+  "lon": 71.5249
+ },
+ {
+  "slug": "dhaka-bd",
+  "ar": "دكا",
+  "en": "Dhaka",
+  "country_ar": "بنغلاديش",
+  "country_en": "Bangladesh",
+  "lat": 23.8103,
+  "lon": 90.4125
+ },
+ {
+  "slug": "chittagong-bd",
+  "ar": "شيتاغونغ",
+  "en": "Chittagong",
+  "country_ar": "بنغلاديش",
+  "country_en": "Bangladesh",
+  "lat": 22.3569,
+  "lon": 91.7832
+ },
+ {
+  "slug": "delhi-in",
+  "ar": "دلهي",
+  "en": "Delhi",
+  "country_ar": "الهند",
+  "country_en": "India",
+  "lat": 28.7041,
+  "lon": 77.1025
+ },
+ {
+  "slug": "mumbai-in",
+  "ar": "مومباي",
+  "en": "Mumbai",
+  "country_ar": "الهند",
+  "country_en": "India",
+  "lat": 19.076,
+  "lon": 72.8777
+ },
+ {
+  "slug": "hyderabad-in",
+  "ar": "حيدر آباد",
+  "en": "Hyderabad",
+  "country_ar": "الهند",
+  "country_en": "India",
+  "lat": 17.385,
+  "lon": 78.4867
+ },
+ {
+  "slug": "colombo-lk",
+  "ar": "كولومبو",
+  "en": "Colombo",
+  "country_ar": "سريلانكا",
+  "country_en": "Sri Lanka",
+  "lat": 6.9271,
+  "lon": 79.8612
+ },
+ {
+  "slug": "male-mv",
+  "ar": "ماليه",
+  "en": "Male",
+  "country_ar": "المالديف",
+  "country_en": "Maldives",
+  "lat": 4.1755,
+  "lon": 73.5093
+ },
+ {
+  "slug": "surabaya-id",
+  "ar": "سورابايا",
+  "en": "Surabaya",
+  "country_ar": "إندونيسيا",
+  "country_en": "Indonesia",
+  "lat": -7.2575,
+  "lon": 112.7521
+ },
+ {
+  "slug": "bandung-id",
+  "ar": "باندونغ",
+  "en": "Bandung",
+  "country_ar": "إندونيسيا",
+  "country_en": "Indonesia",
+  "lat": -6.9175,
+  "lon": 107.6191
+ },
+ {
+  "slug": "medan-id",
+  "ar": "ميدان",
+  "en": "Medan",
+  "country_ar": "إندونيسيا",
+  "country_en": "Indonesia",
+  "lat": 3.5952,
+  "lon": 98.6722
+ },
+ {
+  "slug": "singapore-sg",
+  "ar": "سنغافورة",
+  "en": "Singapore",
+  "country_ar": "سنغافورة",
+  "country_en": "Singapore",
+  "lat": 1.3521,
+  "lon": 103.8198
+ },
+ {
+  "slug": "bangkok-th",
+  "ar": "بانكوك",
+  "en": "Bangkok",
+  "country_ar": "تايلاند",
+  "country_en": "Thailand",
+  "lat": 13.7563,
+  "lon": 100.5018
+ },
+ {
+  "slug": "manila-ph",
+  "ar": "مانيلا",
+  "en": "Manila",
+  "country_ar": "الفلبين",
+  "country_en": "Philippines",
+  "lat": 14.5995,
+  "lon": 120.9842
+ },
+ {
+  "slug": "tokyo-jp",
+  "ar": "طوكيو",
+  "en": "Tokyo",
+  "country_ar": "اليابان",
+  "country_en": "Japan",
+  "lat": 35.6762,
+  "lon": 139.6503
+ },
+ {
+  "slug": "beijing-cn",
+  "ar": "بكين",
+  "en": "Beijing",
+  "country_ar": "الصين",
+  "country_en": "China",
+  "lat": 39.9042,
+  "lon": 116.4074
+ },
+ {
+  "slug": "sydney-au",
+  "ar": "سيدني",
+  "en": "Sydney",
+  "country_ar": "أستراليا",
+  "country_en": "Australia",
+  "lat": -33.8688,
+  "lon": 151.2093
+ },
+ {
+  "slug": "melbourne-au",
+  "ar": "ملبورن",
+  "en": "Melbourne",
+  "country_ar": "أستراليا",
+  "country_en": "Australia",
+  "lat": -37.8136,
+  "lon": 144.9631
+ },
+ {
+  "slug": "toronto-ca",
+  "ar": "تورونتو",
+  "en": "Toronto",
+  "country_ar": "كندا",
+  "country_en": "Canada",
+  "lat": 43.6532,
+  "lon": -79.3832
+ },
+ {
+  "slug": "montreal-ca",
+  "ar": "مونتريال",
+  "en": "Montreal",
+  "country_ar": "كندا",
+  "country_en": "Canada",
+  "lat": 45.5017,
+  "lon": -73.5673
+ },
+ {
+  "slug": "chicago-us",
+  "ar": "شيكاغو",
+  "en": "Chicago",
+  "country_ar": "الولايات المتحدة",
+  "country_en": "United States",
+  "lat": 41.8781,
+  "lon": -87.6298
+ },
+ {
+  "slug": "los-angeles-us",
+  "ar": "لوس أنجلوس",
+  "en": "Los Angeles",
+  "country_ar": "الولايات المتحدة",
+  "country_en": "United States",
+  "lat": 34.0522,
+  "lon": -118.2437
+ },
+ {
+  "slug": "houston-us",
+  "ar": "هيوستن",
+  "en": "Houston",
+  "country_ar": "الولايات المتحدة",
+  "country_en": "United States",
+  "lat": 29.7604,
+  "lon": -95.3698
+ },
+ {
+  "slug": "detroit-us",
+  "ar": "ديترويت",
+  "en": "Detroit",
+  "country_ar": "الولايات المتحدة",
+  "country_en": "United States",
+  "lat": 42.3314,
+  "lon": -83.0458
+ },
+ {
+  "slug": "london-on-ca",
+  "ar": "لندن أونتاريو",
+  "en": "London",
+  "country_ar": "كندا",
+  "country_en": "Canada",
+  "lat": 42.9849,
+  "lon": -81.2453
+ },
+ {
+  "slug": "birmingham-gb",
+  "ar": "برمنغهام",
+  "en": "Birmingham",
+  "country_ar": "بريطانيا",
+  "country_en": "United Kingdom",
+  "lat": 52.4862,
+  "lon": -1.8904
+ },
+ {
+  "slug": "manchester-gb",
+  "ar": "مانشستر",
+  "en": "Manchester",
+  "country_ar": "بريطانيا",
+  "country_en": "United Kingdom",
+  "lat": 53.4808,
+  "lon": -2.2426
+ },
+ {
+  "slug": "leeds-gb",
+  "ar": "ليدز",
+  "en": "Leeds",
+  "country_ar": "بريطانيا",
+  "country_en": "United Kingdom",
+  "lat": 53.8008,
+  "lon": -1.5491
+ },
+ {
+  "slug": "glasgow-gb",
+  "ar": "غلاسكو",
+  "en": "Glasgow",
+  "country_ar": "بريطانيا",
+  "country_en": "United Kingdom",
+  "lat": 55.8642,
+  "lon": -4.2518
+ },
+ {
+  "slug": "amsterdam-nl",
+  "ar": "أمستردام",
+  "en": "Amsterdam",
+  "country_ar": "هولندا",
+  "country_en": "Netherlands",
+  "lat": 52.3676,
+  "lon": 4.9041
+ },
+ {
+  "slug": "brussels-be",
+  "ar": "بروكسل",
+  "en": "Brussels",
+  "country_ar": "بلجيكا",
+  "country_en": "Belgium",
+  "lat": 50.8503,
+  "lon": 4.3517
+ },
+ {
+  "slug": "stockholm-se",
+  "ar": "ستوكهولم",
+  "en": "Stockholm",
+  "country_ar": "السويد",
+  "country_en": "Sweden",
+  "lat": 59.3293,
+  "lon": 18.0686
+ },
+ {
+  "slug": "oslo-no",
+  "ar": "أوسلو",
+  "en": "Oslo",
+  "country_ar": "النرويج",
+  "country_en": "Norway",
+  "lat": 59.9139,
+  "lon": 10.7522
+ },
+ {
+  "slug": "copenhagen-dk",
+  "ar": "كوبنهاغن",
+  "en": "Copenhagen",
+  "country_ar": "الدنمارك",
+  "country_en": "Denmark",
+  "lat": 55.6761,
+  "lon": 12.5683
+ },
+ {
+  "slug": "vienna-at",
+  "ar": "فيينا",
+  "en": "Vienna",
+  "country_ar": "النمسا",
+  "country_en": "Austria",
+  "lat": 48.2082,
+  "lon": 16.3738
+ },
+ {
+  "slug": "zurich-ch",
+  "ar": "زيورخ",
+  "en": "Zurich",
+  "country_ar": "سويسرا",
+  "country_en": "Switzerland",
+  "lat": 47.3769,
+  "lon": 8.5417
+ },
+ {
+  "slug": "rome-it",
+  "ar": "روما",
+  "en": "Rome",
+  "country_ar": "إيطاليا",
+  "country_en": "Italy",
+  "lat": 41.9028,
+  "lon": 12.4964
+ },
+ {
+  "slug": "madrid-es",
+  "ar": "مدريد",
+  "en": "Madrid",
+  "country_ar": "إسبانيا",
+  "country_en": "Spain",
+  "lat": 40.4168,
+  "lon": -3.7038
+ },
+ {
+  "slug": "barcelona-es",
+  "ar": "برشلونة",
+  "en": "Barcelona",
+  "country_ar": "إسبانيا",
+  "country_en": "Spain",
+  "lat": 41.3851,
+  "lon": 2.1734
+ },
+ {
+  "slug": "lisbon-pt",
+  "ar": "لشبونة",
+  "en": "Lisbon",
+  "country_ar": "البرتغال",
+  "country_en": "Portugal",
+  "lat": 38.7223,
+  "lon": -9.1393
+ },
+ {
+  "slug": "athens-gr",
+  "ar": "أثينا",
+  "en": "Athens",
+  "country_ar": "اليونان",
+  "country_en": "Greece",
+  "lat": 37.9838,
+  "lon": 23.7275
+ },
+ {
+  "slug": "sarajevo-ba",
+  "ar": "سراييفو",
+  "en": "Sarajevo",
+  "country_ar": "البوسنة",
+  "country_en": "Bosnia and Herzegovina",
+  "lat": 43.8563,
+  "lon": 18.4131
+ },
+ {
+  "slug": "tirana-al",
+  "ar": "تيرانا",
+  "en": "Tirana",
+  "country_ar": "ألبانيا",
+  "country_en": "Albania",
+  "lat": 41.3275,
+  "lon": 19.8187
+ },
+ {
+  "slug": "pristina-xk",
+  "ar": "بريشتينا",
+  "en": "Pristina",
+  "country_ar": "كوسوفو",
+  "country_en": "Kosovo",
+  "lat": 42.6629,
+  "lon": 21.1655
+ }
 ]

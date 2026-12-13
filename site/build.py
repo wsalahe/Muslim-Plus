@@ -16,6 +16,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'docs')
@@ -23,6 +24,7 @@ CACHE = os.path.join(ROOT, 'data', 'cache')
 SITE = 'https://wsalahe.github.io/Muslim-Plus'
 APP = 'https://www.muslimplus.dpdns.org'
 UA = {'User-Agent': 'curl/8.0'}
+CLOCK_JS = open(os.path.join(ROOT, 'clock.js'), encoding='utf-8').read().strip()
 
 MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو',
              'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
@@ -157,8 +159,11 @@ def write(path, html):
 
 def city_page(city, lang, data):
     days = data['data']
-    today = datetime.now(timezone.utc).date().isoformat()
     tz = days[0]['meta']['timezone']
+    try:
+        today = datetime.now(ZoneInfo(tz)).date().isoformat()
+    except Exception:  # noqa: BLE001
+        today = datetime.now(timezone.utc).date().isoformat()
     hijri = days[0]['date']['hijri']
     now_row = None
     for d in days:
@@ -184,19 +189,28 @@ def city_page(city, lang, data):
 
     def rows(day):
         cells = ''.join(
-            f'<td>{day["timings"][k].split(" ")[0]}</td>' for k, _ in pairs)
+            f'<td data-k="{k}">{day["timings"][k].split(" ")[0]}</td>' for k, _ in pairs)
         return cells
 
     today_cells = ''.join(
-        f'<tr><td>{label}</td><td>{now_row["timings"][k].split(" ")[0]}</td></tr>' for k, label in pairs)
+        f'<tr><td>{label}</td><td data-k="{k}">{now_row["timings"][k].split(" ")[0]}</td></tr>'
+        for k, label in pairs)
     head_cells = ''.join(f'<th>{label}</th>' for _, label in pairs)
 
+    labels = json.dumps({k: label for k, label in pairs}, ensure_ascii=False)
+    clock_js = '<script>' + CLOCK_JS.replace(
+        '__TZ__', json.dumps(tz)).replace('__LANG__', json.dumps(lang)
+        ).replace('__LABELS__', labels) + '</script>'
+    ml = 'ar' if lang == 'ar' else 'en'
     month_rows = ''
     for d in days:
         cls = ' class="today"' if d['_iso'] == today else ''
         g = d['date']['gregorian']
-        month_rows += (f'<tr{cls}><td>{g["day"]} {month_name}</td>{rows(d)}'
-                       f'<td>{d["date"]["hijri"]["day"]}</td></tr>')
+        h = d['date']['hijri']
+        month_rows += (f'<tr{cls} data-d="{d["_iso"]}" '
+                       f'data-h="{h["day"]} {h["month"][ml]} {h["year"]}">'
+                       f'<td>{g["day"]} {month_name}</td>{rows(d)}'
+                       f'<td>{h["day"]}</td></tr>')
 
     if lang == 'ar':
         title = f'مواقيت الصلاة في {name} اليوم وطوال شهر {month_name} {year}'
@@ -206,11 +220,12 @@ def city_page(city, lang, data):
                 f'مع جدول الشهر كاملًا واتجاه القبلة.')
         body = f"""
 <h1>مواقيت الصلاة في {name}</h1>
-<p class="note">{country} · {now_row['date']['readable']} · {hij['day']} {hij['month']['ar']} {hij['year']} هـ · التوقيت {tz}</p>
-<div class="card">
+<p class="note">{country} · <span id="d-g">{now_row['date']['readable']}</span> · <span id="d-h">{hij['day']} {hij['month']['ar']} {hij['year']} هـ</span> · التوقيت {tz}</p>
+<div class="card" id="today-card">
 <h2 style="margin-top:0">مواقيت اليوم</h2>
 <table><tr><th>الصلاة</th><th>الوقت</th></tr>{today_cells}</table>
-</div>
+<p class="note" id="next" style="margin:8px 0 0"></p>
+</div>{clock_js}
 <h2>اتجاه القبلة من {name}</h2>
 <p>القبلة من {name} على زاوية <strong>{bearing:.1f}°</strong> من الشمال، أي نحو {compass(bearing, 'ar')}. الاتجاه محسوب من إحداثيات المدينة إلى الكعبة في مكة المكرمة.</p>
 <h2>جدول مواقيت شهر {month_name} {year}</h2>
@@ -225,11 +240,12 @@ def city_page(city, lang, data):
                 f'with the full month table and the qibla direction.')
         body = f"""
 <h1>Prayer times in {name}</h1>
-<p class="note">{country} · {now_row['date']['readable']} · {hij['day']} {hij['month']['en']} {hij['year']} AH · timezone {tz}</p>
-<div class="card">
+<p class="note">{country} · <span id="d-g">{now_row['date']['readable']}</span> · <span id="d-h">{hij['day']} {hij['month']['en']} {hij['year']} AH</span> · timezone {tz}</p>
+<div class="card" id="today-card">
 <h2 style="margin-top:0">Today</h2>
 <table><tr><th>Prayer</th><th>Time</th></tr>{today_cells}</table>
-</div>
+<p class="note" id="next" style="margin:8px 0 0"></p>
+</div>{clock_js}
 <h2>Qibla direction from {name}</h2>
 <p>The qibla from {name} is <strong>{bearing:.1f}°</strong> from north, that is towards the {compass(bearing, 'en')}. The bearing is computed from the city's coordinates to the Kaaba in Mecca.</p>
 <h2>Prayer times for {month_name} {year}</h2>

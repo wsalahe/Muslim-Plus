@@ -46,7 +46,11 @@ object AdhkarNative {
     private fun rawId(c: Context, name: String): Int =
         if (name.isEmpty()) 0 else c.resources.getIdentifier(name, "raw", c.packageName)
 
-    fun channelId(i: Int) = "adhkar_$i"
+    // إصدار القناة: القنوات لا يمكن تغيير صوتها بعد إنشائها، فرفع الإصدار
+    // ينشئ قنوات جديدة بالصوت المسجَّل بدل قنوات النسخة السابقة الصامتة.
+    const val CH_VER = 2
+    fun channelId(i: Int) = "adhkar_v${CH_VER}_$i"
+    fun legacyChannelId(i: Int) = "adhkar_$i"
 
     /** ينشئ قناة لكل مقطع (صوتها مقطعها) ويحذف القنوات الزائدة عن العدد الحالي. */
     fun ensureChannels(c: Context, count: Int) {
@@ -72,6 +76,9 @@ object AdhkarNative {
             ch.enableVibration(true)
             ch.setShowBadge(false)
             nm.createNotificationChannel(ch)
+        }
+        for (i in 0 until count) {
+            if (nm.getNotificationChannel(legacyChannelId(i)) != null) nm.deleteNotificationChannel(legacyChannelId(i))
         }
         for (i in count until count + 40) {
             if (nm.getNotificationChannel(channelId(i)) != null) nm.deleteNotificationChannel(channelId(i))

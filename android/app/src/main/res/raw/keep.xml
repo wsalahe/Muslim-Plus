@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/a*,@drawable/ic_stat_adhan" />
+<!-- أسماء ملفات الصوت تُقرأ في وقت التشغيل عبر getIdentifier، فلا يراها shrinkResources:
+     تُبقى صراحة (أصوات الأذان a01..a12 وأصوات الأذكار adhkar_01..adhkar_12). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/a??,@raw/adhkar_*,@drawable/ic_stat_adhan,@drawable/ic_stat_adhkar" />

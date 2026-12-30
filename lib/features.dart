@@ -11,6 +11,7 @@ import 'prayer.dart';
 import 'extras.dart';
 import 'mushaf.dart';
 import 'mushaf_theme.dart';
+import 'adhkar_notify.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
@@ -348,6 +349,7 @@ class _AdhkarTabState extends State<AdhkarTab> {
             });
             if (q.isNotEmpty) cats = cats.where((x) => (x['name'] as String).contains(q)).toList();
             return Column(children: [
+              _AdhkarNotifyCard(),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: TextField(decoration: InputDecoration(hintText: tr('ابحث عن ذكر أو دعاء'), prefixIcon: const Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))), onChanged: (v) => setState(() => q = v.trim())),
@@ -370,6 +372,82 @@ class _AdhkarTabState extends State<AdhkarTab> {
             ]);
           },
         ),
+      );
+}
+
+/// مفتاح إشعارات الأذكار: ظاهر أعلى شاشة الأذكار بلا بحث.
+class _AdhkarNotifyCard extends StatefulWidget {
+  const _AdhkarNotifyCard();
+  @override
+  State<_AdhkarNotifyCard> createState() => _AdhkarNotifyCardState();
+}
+
+class _AdhkarNotifyCardState extends State<_AdhkarNotifyCard> {
+  bool? on;
+  Map st = {};
+
+  @override
+  void initState() {
+    super.initState();
+    AdhkarNotify.state().then((v) {
+      if (mounted) setState(() { st = v; on = v['on'] == true; });
+    });
+  }
+
+  Future<void> toggle(bool v) async {
+    setState(() => on = v);
+    final next = await AdhkarNotify.enable(v);
+    final s = await AdhkarNotify.state();
+    if (!mounted) return;
+    setState(() { st = s; on = s['on'] == true; });
+    if (v && s['notif'] == false) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('الإشعارات مقفولة من إعدادات الهاتف')),
+        action: SnackBarAction(label: tr('افتح الإعدادات'), onPressed: () => AdhkarNotify.openSettings('notif')),
+      ));
+    } else if (v && next == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('تعذّر ضبط المنبّه'))));
+    }
+  }
+
+  String _nextText() {
+    final n = (st['next'] as int?) ?? 0;
+    if (n <= 0) return '';
+    final d = DateTime.fromMillisecondsSinceEpoch(n);
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final m = d.minute.toString().padLeft(2, '0');
+    return tr('الإشعار القادم ${arabicDigits(h)}:${arabicDigits(int.parse(m))} ${d.hour < 12 ? 'ص' : 'م'}');
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        child: Column(children: [
+          SwitchListTile(
+            value: on ?? false,
+            onChanged: on == null ? null : toggle,
+            activeColor: gold,
+            secondary: const Icon(Icons.notifications_active, color: gold),
+            title: Text(tr('ذكر كل نصف ساعة'), style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(tr('إشعار بصوتي: أستغفر الله، سبحان الله، الحمد لله، اذكر الله... يتغيّر الذكر كل مرة، ويعمل والتطبيق مغلق')),
+          ),
+          if (on == true)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Row(children: [
+                Expanded(child: Text(_nextText(), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .7)))),
+                TextButton.icon(
+                  onPressed: () async {
+                    final r = await AdhkarNotify.fireNow();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r == 'ok' ? tr('جرّبنا الآن، شوف الإشعار') : tr('تعذّر الإشعار: $r'))));
+                  },
+                  icon: const Icon(Icons.play_circle_outline, size: 18, color: gold),
+                  label: Text(tr('جرّب الآن'), style: const TextStyle(color: gold)),
+                ),
+              ]),
+            ),
+        ]),
       );
 }
 

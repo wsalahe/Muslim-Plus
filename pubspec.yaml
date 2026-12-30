@@ -1,7 +1,7 @@
 name: quran_app
 description: Muslim Plus
 publish_to: none
-version: 1.28.0+30
+version: 1.29.0+31
 environment:
   sdk: ">=3.0.0 <4.0.0"
 dependencies:
@@ -34,8 +34,9 @@ flutter:
     - assets/reciters.json
     - assets/quran.json
     - assets/adhkar.json
+    - assets/adhkar_clips.json
     - assets/adhan/
-    - assets/pages.json
+    - assets/mushaf.json
     - assets/cities.txt
   fonts:
     - family: AmiriQuran

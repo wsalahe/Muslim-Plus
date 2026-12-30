@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -12,134 +11,173 @@ import 'l10n.dart';
 import 'features.dart';
 
 
-/// بيانات الصفحات: بداية كل صفحة من 604 صفحة (سورة، آية) من Tanzil، وبداية الأجزاء.
+/// بيانات المصحف: شبكة الأسطر المطبوعة (١٥ سطرا لكل صفحة) مأخوذة من بيانات
+/// quran.com للمصحف (رقم السطر لكل كلمة) ومقابَلة صفحة بصفحة مع مصدر ثانٍ
+/// (alquran.cloud) للتأكد من أن كل صفحة تحمل آياتها كاملة ولا آية من التالية.
 class PageData {
-  static List<List<int>>? _starts;
-  static List<List<int>>? _juz;
+  static List<dynamic>? _pages;
+  static final Map<int, int> _versePage = {};
 
   static Future<void> load() async {
-    if (_starts != null) return;
-    final j = jsonDecode(await rootBundle.loadString('assets/pages.json')) as Map;
-    _starts = [for (final e in (j["pages"] as List)) (e as List).cast<int>()];
-    _juz = [for (final e in (j["juz"] as List)) (e as List).cast<int>()];
+    if (_pages != null) return;
+    final j = jsonDecode(await rootBundle.loadString('assets/mushaf.json')) as Map;
+    _index(j);
   }
 
-  static void debugLoad(Map j) {
-    _starts = [for (final e in (j["pages"] as List)) (e as List).cast<int>()];
-    _juz = [for (final e in (j["juz"] as List)) (e as List).cast<int>()];
+  static void debugLoad(Map j) => _index(j);
+
+  static void _index(Map j) {
+    _pages = j["pages"] as List;
+    _versePage.clear();
+    for (var p = 0; p < _pages!.length; p++) {
+      for (final line in (_pages![p]["l"] as List)) {
+        for (final seg in (line as List)) {
+          final t = seg[0] as String;
+          if (t == 'W') {
+            _versePage.putIfAbsent((seg[2] as int) * 1000 + (seg[3] as int), () => p + 1);
+          } else if (t == 'E') {
+            _versePage.putIfAbsent((seg[1] as int) * 1000 + (seg[2] as int), () => p + 1);
+          }
+        }
+      }
+    }
   }
 
   static int get count => 604;
 
-  static bool _le(List<int> a, int s, int ay) => a[0] < s || (a[0] == s && a[1] <= ay);
+  /// أسطر الصفحة: كل سطر قائمة مقاطع.
+  /// ['W', نص الكلمات, سورة, آية] · ['E', سورة, آية] علامة نهاية آية ·
+  /// ['B', سورة] رأس سورة · ['b', سورة] سطر البسملة · ['i', سورة] بسملة في أول السطر.
+  static List linesOf(int page) => (_pages![page.clamp(1, count) - 1]["l"] as List);
+
+  static int juzOf(int page) => (_pages![page.clamp(1, count) - 1]["j"] as int?) ?? 1;
+
+  static int surahOf(int page) => (_pages![page.clamp(1, count) - 1]["s"] as int?) ?? 1;
 
   /// رقم الصفحة (١..٦٠٤) التي تحتوي الآية.
   static int pageOf(int s, int ay) {
-    var p = 1;
-    for (var i = 0; i < count; i++) {
-      if (_le(_starts![i], s, ay)) {
-        p = i + 1;
-      } else {
-        break;
-      }
+    if (_versePage.isEmpty) return 1;
+    final k = s * 1000 + ay;
+    final v = _versePage[k];
+    if (v != null) return v;
+    // آية غير موجودة (رقم أكبر من آيات السورة): ارجع لأقرب آية قبلها.
+    for (var a = ay - 1; a >= 1; a--) {
+      final x = _versePage[s * 1000 + a];
+      if (x != null) return x;
     }
-    return p;
+    return 1;
   }
 
-  static int juzOf(int page) {
-    final st = _starts![page - 1];
-    var j = 1;
-    for (var i = 0; i < _juz!.length; i++) {
-      if (_le(_juz![i], st[0], st[1])) j = i + 1;
-    }
-    return j;
-  }
-
-  /// آيات الصفحة: قائمة (سورة، آية) مرتبة.
+  /// آيات الصفحة مرتبة: قائمة (سورة، آية).
   static List<(int, int)> ayahsOf(int page, List quran) {
-    final a = _starts![page - 1];
-    final end = page < count ? _starts![page] : [115, 1];
     final out = <(int, int)>[];
-    var s = a[0], ay = a[1];
-    while (s < end[0] || (s == end[0] && ay < end[1])) {
-      final len = ((quran[s - 1] as Map)['a'] as List).length;
-      if (ay > len) {
-        s++;
-        ay = 1;
-        if (s > 114) break;
-        continue;
+    final seen = <int>{};
+    for (final line in linesOf(page)) {
+      for (final seg in (line as List)) {
+        final t = seg[0] as String;
+        final int s2, a2;
+        if (t == 'W') {
+          s2 = seg[2] as int; a2 = seg[3] as int;
+        } else if (t == 'E') {
+          s2 = seg[1] as int; a2 = seg[2] as int;
+        } else {
+          continue;
+        }
+        final k = s2 * 1000 + a2;
+        if (seen.add(k)) out.add((s2, a2));
       }
-      out.add((s, ay));
-      ay++;
     }
     return out;
   }
 }
 
-/// وجه صفحة المصحف: ورق كريمي، رأس السورة المزخرف، أرقام الآيات، رأس الصفحة والجزء.
-class _Grp {
-  final int surah;
-  final bool starts;
-  final List<(int, int, String)> v = [];
-  _Grp(this.surah, this.starts);
-}
-
+/// وجه صفحة المصحف كما في المصحف المطبوع: شبكة ١٥ سطرا، كل سطر مبرور إلى
+/// حافتي الصفحة بكلماته المطبوعة نفسها، ورأس السورة والبسملة في موضعهما.
 class MushafPageFace extends StatelessWidget {
   final int page;
-  final List quran;
-  final double fontSize; // الحد الأعلى للخط؛ الصفحة تصغّره تلقائيا لتملأ العرض دون تصغير الكتلة
+  final List quran; // لم يعد مستعملا: نص الصفحة يأتي من assets/mushaf.json
+  final double fontSize;
   final (int, int)? highlight;
   final void Function((int, int))? onTapAyah;
   final MushafTheme? theme;
-  const MushafPageFace({super.key, required this.page, required this.quran, this.fontSize = 40, this.highlight, this.onTapAyah, this.theme});
+  const MushafPageFace({super.key, required this.page, this.quran = const [], this.fontSize = 40, this.highlight, this.onTapAyah, this.theme});
 
-  /// آخر حجم خط مناسب حُسب (يستعمله زرا A+ و A-).
-  static double lastFit = 24;
+  static double lastFit = 20;
 
-  static const _lh = 2.1;
-  static const _bannerH = 46.0 + 12.0;
+  static const _lh = 1.95;
 
-  List<InlineSpan> _spans(_Grp g, double fs, Color ink, MushafTheme th, {bool measure = false}) {
-    final out = <InlineSpan>[];
-    for (final (ss, aa, text) in g.v) {
-      final hl = !measure && highlight == (ss, aa);
-      out.add(TextSpan(
-        text: '$text ',
-        style: hl ? TextStyle(backgroundColor: th.accent.withValues(alpha: .35)) : null,
-        recognizer: (measure || onTapAyah == null) ? null : (TapGestureRecognizer()..onTap = () => onTapAyah!((ss, aa))),
-      ));
-      if (measure) {
-        out.add(const WidgetSpan(alignment: PlaceholderAlignment.middle, child: SizedBox()));
-      } else {
-        out.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: GestureDetector(onTap: onTapAyah == null ? null : () => onTapAyah!((ss, aa)), child: AyahMark(n: aa, ink: ink, size: fs * .95, accent: th.accent)),
-        ));
+  String _basmala() => 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+
+  /// عرض السطر الطبيعي عند حجم خط معين (بلا تبرير).
+  double _natural(List segs, double fs) {
+    var w = 0.0;
+    for (final seg in segs) {
+      final t = seg[0] as String;
+      if (t == 'W') {
+        final words = (seg[1] as String).split(' ');
+        for (var i = 0; i < words.length; i++) {
+          final tp = TextPainter(
+            text: TextSpan(text: words[i], style: TextStyle(fontFamily: 'AmiriQuran', fontFamilyFallback: const ['Amiri'], fontSize: fs, height: _lh)),
+            textDirection: TextDirection.rtl,
+          )..layout();
+          w += tp.width + fs * .22;
+          tp.dispose();
+        }
+      } else if (t == 'E') {
+        w += fs * .95 * 1.25 + fs * .22;
+      } else if (t == 'i') {
+        final tp = TextPainter(
+          text: TextSpan(text: _basmala(), style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, height: _lh)),
+          textDirection: TextDirection.rtl,
+        )..layout();
+        w += tp.width + fs * .5;
+        tp.dispose();
       }
-      out.add(const TextSpan(text: ' '));
     }
-    return out;
+    return w;
   }
 
-  double _height(List<_Grp> gs, double fs, double w) {
-    var h = 0.0;
-    for (final g in gs) {
-      if (g.starts) {
-        h += _bannerH;
-        if (g.surah != 1 && g.surah != 9) h += (fs + 1) * _lh + 6;
+  List<Widget> _tokens(List segs, double fs, Color ink, MushafTheme th) {
+    final out = <Widget>[];
+    for (final seg in segs) {
+      final t = seg[0] as String;
+      if (t == 'W') {
+        final s = seg[2] as int, a = seg[3] as int;
+        final hl = highlight == (s, a);
+        final words = (seg[1] as String).split(' ');
+        for (final word in words) {
+          out.add(GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTapAyah == null ? null : () => onTapAyah!((s, a)),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: fs * .10),
+              child: Text(
+              word,
+              style: TextStyle(
+                fontFamily: 'AmiriQuran',
+                fontFamilyFallback: const ['Amiri'],
+                fontSize: fs,
+                height: _lh,
+                color: ink,
+                backgroundColor: hl ? th.accent.withValues(alpha: .30) : null,
+              ),
+            ),
+            ),
+          ));
+        }
+      } else if (t == 'E') {
+        out.add(GestureDetector(
+          onTap: onTapAyah == null ? null : () => onTapAyah!((seg[1] as int, seg[2] as int)),
+          child: AyahMark(n: seg[2] as int, ink: ink, size: fs * .95, accent: th.accent),
+        ));
+      } else if (t == 'i') {
+        out.add(Text(
+          _basmala(),
+          style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, height: _lh, color: ink),
+        ));
       }
-      final tp = TextPainter(
-        text: TextSpan(children: _spans(g, fs, Colors.black, MushafTheme.all.first, measure: true), style: TextStyle(fontFamily: 'AmiriQuran', fontFamilyFallback: const ['Amiri'], fontSize: fs, height: _lh)),
-        textDirection: TextDirection.rtl,
-        textAlign: TextAlign.justify,
-      );
-      final m = fs * .95 * 1.25;
-      tp.setPlaceholderDimensions(List.filled(g.v.length, PlaceholderDimensions(size: Size(m, m), alignment: PlaceholderAlignment.middle)));
-      tp.layout(maxWidth: w);
-      h += tp.height;
-      tp.dispose();
     }
-    return h;
+    return out;
   }
 
   @override
@@ -148,16 +186,8 @@ class MushafPageFace extends StatelessWidget {
     final paper = th.paper;
     final ink = th.ink;
     final plain = th.kind == FrameKind.plain;
-    final ays = PageData.ayahsOf(page, quran);
-    final firstSurah = ays.isEmpty ? 1 : ays.first.$1;
     final juz = PageData.juzOf(page);
-
-    final gs = <_Grp>[];
-    for (var i = 0; i < ays.length; i++) {
-      final (ss, aa) = ays[i];
-      if (gs.isEmpty || gs.last.surah != ss || aa == 1) gs.add(_Grp(ss, aa == 1));
-      gs.last.v.add((ss, aa, ((quran[ss - 1] as Map)['a'] as List)[aa - 1] as String));
-    }
+    final firstSurah = PageData.surahOf(page);
 
     final hdr = TextStyle(fontFamily: 'Amiri', fontSize: 14, color: plain ? th.accent : ink.withValues(alpha: .75), fontWeight: plain ? FontWeight.bold : FontWeight.normal);
     return Container(
@@ -172,40 +202,72 @@ class MushafPageFace extends StatelessWidget {
           Divider(color: th.accent.withValues(alpha: plain ? .9 : .5), height: 10, thickness: plain ? 2 : 1),
           Expanded(
             child: LayoutBuilder(builder: (c, box) {
-              // أكبر خط يملأ العرض كاملا ويتسع للصفحة كلها بلا تصغير للكتلة
-              var lo = 12.0, hi = math.max(12.0, fontSize);
-              final avail = box.maxHeight / 1.08; // هامش أمان لفروق القياس
-              if (_height(gs, hi, box.maxWidth) <= avail) {
-                lo = hi;
-              } else {
-                for (var k = 0; k < 9; k++) {
-                  final mid = (lo + hi) / 2;
-                  if (_height(gs, mid, box.maxWidth) <= avail) { lo = mid; } else { hi = mid; }
-                }
+              final all = PageData.linesOf(page);
+              final filled = <List>[];
+              for (final line in all) {
+                if ((line as List).isNotEmpty) filled.add(line);
               }
-              final fs = lo;
+              final full = filled.length >= 12; // صفحات قصيرة (١ و٢): تملأ الصفحة بخط أكبر
+              final rows = full ? all : filled;
+              final n = rows.length;
+              // حجم خط واحد لكل صفحات المصحف: يعتمد على العرض فقط (أعرض سطر مطبوع
+              // في المصحف كله يحتاج عرضا = ٢٣.٢ × حجم الخط)، فلا تكبر صفحة عن أخرى.
+              final lineH = box.maxHeight / n;
+              var fs = box.maxWidth / 23.2;
+              if (fs * 1.45 > lineH) fs = lineH / 1.45;
+              if (fs > fontSize) fs = fontSize;
+              if (!full && fs > fontSize * 1.5) fs = fontSize * 1.5;
               lastFit = fs;
               final blocks = <Widget>[];
-              for (final g in gs) {
-                if (g.starts) {
-                  blocks.add(SurahBanner(name: trs(surahs[g.surah - 1]), ink: ink, th: th));
-                  if (g.surah != 1 && g.surah != 9) {
-                    blocks.add(Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Amiri', fontSize: fs + 1, color: ink, height: _lh)),
-                    ));
-                  }
+              for (final line in rows) {
+                final segs = line as List;
+                if (segs.isEmpty) {
+                  blocks.add(SizedBox(height: lineH));
+                  continue;
                 }
-                blocks.add(Text.rich(
-                  TextSpan(children: _spans(g, fs, ink, th)),
-                  textAlign: TextAlign.justify,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: 'AmiriQuran', fontFamilyFallback: const ['Amiri'], fontSize: fs, height: _lh, color: ink),
+                final kind = segs.first[0] as String;
+                if (kind == 'B') {
+                  blocks.add(SizedBox(
+                    height: lineH,
+                    child: Center(child: SurahBanner(name: trs(surahs[(segs.first[1] as int) - 1]), ink: ink, th: th)),
+                  ));
+                  continue;
+                }
+                if (kind == 'b') {
+                  blocks.add(SizedBox(
+                    height: lineH,
+                    child: Center(child: Text(_basmala(), style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, color: ink, height: 1.4))),
+                  ));
+                  continue;
+                }
+                // السطر المطبوع: مبرور إلى الحافتين. السطر القصير جدا (كآخر صفحة)
+                // يُوسَّط ولا يُشد، حتى لا تتفرق كلماته.
+                final nat = _natural(segs, fs);
+                final stretch = nat >= box.maxWidth * .55;
+                blocks.add(SizedBox(
+                  height: lineH,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: box.maxWidth,
+                      child: Row(
+                        textDirection: TextDirection.rtl,
+                        mainAxisAlignment: stretch ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: _tokens(segs, fs, ink, th),
+                      ),
+                    ),
+                  ),
                 ));
               }
-              return SingleChildScrollView(
-                physics: const NeverScrollableScrollPhysics(),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: blocks),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: blocks,
+                ),
               );
             }),
           ),

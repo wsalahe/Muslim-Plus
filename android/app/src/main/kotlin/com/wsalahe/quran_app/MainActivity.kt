@@ -55,6 +55,30 @@ class MainActivity : AudioServiceActivity() {
                         startService(Intent(applicationContext, AdhanService::class.java).setAction(AdhanService.ACTION_STOP))
                         result.success(true)
                     }
+                    "adhkarEnable" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        AdhkarNative.enable(applicationContext, on)
+                        result.success(AdhkarNative.prefs(applicationContext).getLong(AdhkarNative.KEY_NEXT, 0L))
+                    }
+                    "adhkarState" -> {
+                        val p = AdhkarNative.prefs(applicationContext)
+                        val m = HashMap<String, Any?>()
+                        m["on"] = p.getBoolean(AdhkarNative.KEY_ON, false)
+                        m["next"] = p.getLong(AdhkarNative.KEY_NEXT, 0L)
+                        m["fired"] = p.getLong(AdhkarNative.KEY_FIRED, 0L)
+                        m["last"] = p.getString(AdhkarNative.KEY_LAST, "") ?: ""
+                        m["clips"] = AdhkarNative.clips(applicationContext).size
+                        val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+                        m["notif"] = nm.areNotificationsEnabled()
+                        m["exact"] = if (Build.VERSION.SDK_INT >= 31) (getSystemService(ALARM_SERVICE) as android.app.AlarmManager).canScheduleExactAlarms() else true
+                        result.success(m)
+                    }
+                    "adhkarFireNow" -> result.success(AdhkarNative.fire(applicationContext))
+                    "adhkarTakeLaunch" -> {
+                        val v = intent?.getBooleanExtra("adhkar", false) ?: false
+                        if (v) intent?.removeExtra("adhkar")
+                        result.success(v)
+                    }
                     "diagnostics" -> {
                         val m = HashMap<String, Any?>()
                         m["model"] = Build.MANUFACTURER + " " + Build.MODEL

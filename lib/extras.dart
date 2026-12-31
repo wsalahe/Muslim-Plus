@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'main.dart';
 import 'l10n.dart';
+import 'build_info.dart';
 import 'features.dart';
 import 'prayer.dart';
 

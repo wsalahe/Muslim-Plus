@@ -120,11 +120,11 @@ class MushafPageFace extends StatelessWidget {
             text: TextSpan(text: words[i], style: TextStyle(fontFamily: 'AmiriQuran', fontFamilyFallback: const ['Amiri'], fontSize: fs, height: _lh)),
             textDirection: TextDirection.rtl,
           )..layout();
-          w += tp.width + fs * .22;
+          w += tp.width + fs * .20;
           tp.dispose();
         }
       } else if (t == 'E') {
-        w += fs * .95 * 1.25 + fs * .22;
+        w += fs * .95 * 1.35 + fs * .20;
       } else if (t == 'i') {
         final tp = TextPainter(
           text: TextSpan(text: _basmala(), style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, height: _lh)),
@@ -214,10 +214,20 @@ class MushafPageFace extends StatelessWidget {
               final lineH = box.maxHeight / slots;
               var fs = box.maxWidth / 21.5;   // أعرض سطر مطبوع + هامش أمان
               if (fs * 1.45 > lineH) fs = lineH / 1.45;
-              if (fs > fontSize) fs = fontSize;
+              // الصفحات القصيرة (١ و٢ ومثلها) تُطبع في المصحف بخط أكبر يملأ الصفحة،
+              // فنكبّر الخط هنا حتى لا يبقى شريط فراغ كبير في أسفلها.
+              if (filled.length < slots) {
+                final fill = (slots / filled.length) * 0.82;
+                final cap = box.maxWidth / 12.0; // لا يتجاوز عرض أعرض سطر
+                var want = fs * fill;
+                if (want > cap) want = cap;
+                if (want * 1.45 > lineH) want = lineH / 1.45;
+                if (want > fs) fs = want;
+              }
+              if (fs > fontSize * 1.8) fs = fontSize * 1.8;
               lastFit = fs;
               final blocks = <Widget>[];
-              final padTop = filled.length < slots ? (slots - filled.length) ~/ 2 : 0;
+              final padTop = filled.length < slots ? (slots - filled.length) ~/ 2 : 0; // الصفحات القصيرة توسَّط كصفحة الفاتحة في المطبوع
               var fi = 0;
               for (var i = 0; i < slots; i++) {
                 final has = i >= padTop && fi < filled.length;
@@ -245,7 +255,7 @@ class MushafPageFace extends StatelessWidget {
                 // هو وحده بنسبة صغيرة، لا يتغيّر مقاس بقية الصفحة.
                 var lfs = fs;
                 final nat = _natural(segs, lfs);
-                if (nat > box.maxWidth) lfs = lfs * box.maxWidth / nat;
+                if (nat > box.maxWidth) lfs = lfs * (box.maxWidth / nat) * 0.95;
                 final stretch = _natural(segs, lfs) >= box.maxWidth * .55;
                 blocks.add(SizedBox(
                   height: lineH,

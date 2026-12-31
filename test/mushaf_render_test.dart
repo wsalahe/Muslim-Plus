@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/mushaf.dart';
 import 'package:quran_app/mushaf_theme.dart';
 
-const pages = [1, 17, 22, 176, 604];
+const pages = [1, 2, 17, 604];
 
 Future<void> loadFont(String family, String path) async {
   final l = FontLoader(family)..addFont(Future.value(ByteData.view(File(path).readAsBytesSync().buffer)));

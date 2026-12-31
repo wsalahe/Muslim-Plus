@@ -402,6 +402,16 @@ Future<String?> downloadAndInstallApk(void Function(double?) onProgress) async {
   }
 }
 
+/// آخر خطأ تثبيت مسجَّل (يُكتب في downloadAndInstallApk) ليظهر في شاشة التحديث.
+Future<String> lastUpdateError() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    return p.getString('upd_err') ?? '';
+  } catch (_) {
+    return '';
+  }
+}
+
 class UpdateGate extends StatefulWidget {
   final Widget child;
   const UpdateGate({super.key, required this.child});
@@ -412,6 +422,7 @@ class UpdateGate extends StatefulWidget {
 class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   bool blocked = false;
   bool downloading = false;
+  String lastErr = '';
   double? progress;
   String? msg;
 
@@ -439,13 +450,16 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     try {
       final bytes = await fetchCatalogBytes(seconds: 10);
       final remote = jsonDecode(utf8.decode(bytes)) as Map;
-      final latest = ((remote['app_build'] ?? 0) as num).toInt();
       final min = ((remote['min_build'] ?? 0) as num).toInt();
-      need = (latest > kAppBuild) || (min > kAppBuild);
+      // الشاشة الحاجبة تُفتح فقط عندما يكون min_build أعلى من المثبّت: أي نسخة
+      // أوقفها المطوّر صراحة. مجرد وجود إصدار أحدث يعرض إشعارا في الإعدادات
+      // ولا يقفل التطبيق، وإلا انقفل التطبيق على كل من لم يحدّث في نفس الساعة.
+      need = min > kAppBuild;
     } catch (_) {
       need = false; // فشل التحقق (بلا إنترنت): لا نقفل المستخدم
     }
-    if (mounted && need != blocked) setState(() => blocked = need);
+    final le = await lastUpdateError();
+    if (mounted && (need != blocked || le != lastErr)) setState(() { blocked = need; lastErr = le; });
   }
 
   Future<void> update() async {
@@ -484,6 +498,8 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
                       label: Text(downloading ? tr('جاري التحميل...') : (progress == 1 ? tr('تثبيت التحديث') : tr('تحديث الآن'))),
                     ),
                     if (msg != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(msg!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 13))),
+                    if (msg == null && lastErr.isNotEmpty)
+                      Padding(padding: const EdgeInsets.only(top: 14), child: Text(tr('تعذّر إتمام التثبيت آخر مرة') + ': ' + lastErr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
                   ]),
                 ),
               ),

@@ -29,16 +29,11 @@ object AdhkarNative {
 
     fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** مقاطع الأذكار من assets/adhkar_clips.json: [{"raw":"adhkar_01","text":"أستغفر الله"}] */
+    /** مقاطع الأذكار: جدول مولَّد في الكود (AdhkarClips) — لا قراءة من assets وقت التشغيل. */
     fun clips(c: Context): List<Pair<String, String>> {
         val out = ArrayList<Pair<String, String>>()
-        try {
-            val arr = JSONArray(c.assets.open("adhkar_clips.json").bufferedReader().use { it.readText() })
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                out.add(Pair(o.optString("raw", ""), o.optString("text", "ذكر")))
-            }
-        } catch (e: Exception) {
+        for (row in AdhkarClips.CLIPS) {
+            if (row.size >= 2) out.add(Pair(row[0], row[1]))
         }
         return out
     }
@@ -48,7 +43,7 @@ object AdhkarNative {
 
     // إصدار القناة: القنوات لا يمكن تغيير صوتها بعد إنشائها، فرفع الإصدار
     // ينشئ قنوات جديدة بالصوت المسجَّل بدل قنوات النسخة السابقة الصامتة.
-    const val CH_VER = 2
+    const val CH_VER = 3
     fun channelId(i: Int) = "adhkar_v${CH_VER}_$i"
     fun legacyChannelId(i: Int) = "adhkar_$i"
 
@@ -69,7 +64,9 @@ object AdhkarNative {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
             if (rid != 0) {
-                ch.setSound(Uri.parse("android.resource://" + c.packageName + "/raw/" + name), attrs)
+                // الصيغة الرقمية: هي التي يقرأها النظام عند تشغيل صوت القناة،
+                // أما صيغة الاسم فتعمل داخل التطبيق فقط وقد تُشغّل صمتا من SystemUI.
+                ch.setSound(Uri.parse("android.resource://" + c.packageName + "/" + rid), attrs)
             } else {
                 ch.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, attrs)
             }

@@ -26,6 +26,28 @@ open('lib/build_info.dart', 'w', encoding='utf-8').write(
 )
 print(f'build_info: {name} +{build}')
 
+# جدول مقاطع الأذكار ككود Kotlin: القراءة من assets داخل BroadcastReceiver تفشل
+# لأن ملفات Flutter تحت flutter_assets/، فكانت القائمة تخرج فارغة ولا يُعرف أي صوت يشغّل.
+try:
+    clips = json.load(open('assets/adhkar_clips.json', encoding='utf-8'))
+    lines = [
+        '// ملف مُولَّد آليا من assets/adhkar_clips.json — لا تعدّله يدويا.',
+        'package com.wsalahe.quran_app',
+        '',
+        'object AdhkarClips {',
+        '    // (اسم ملف الصوت في res/raw، نص الذكر)',
+        '    val CLIPS: Array<Array<String>> = arrayOf(',
+    ]
+    for c in clips:
+        raw = str(c.get('raw', '')).replace('"', '')
+        txt = str(c.get('text', 'ذكر')).replace('\\', '\\\\').replace('"', '\\"')
+        lines.append(f'        arrayOf("{raw}", "{txt}"),')
+    lines += ['    )', '}', '']
+    open('android/app/src/main/kotlin/com/wsalahe/quran_app/AdhkarClips.kt', 'w', encoding='utf-8').write('\n'.join(lines))
+    print(f'adhkar clips kotlin: {len(clips)}')
+except FileNotFoundError:
+    pass
+
 # كتالوج التطبيق: رقم البناء الذي يقرأه التطبيق ليعرف أن هناك تحديثا
 try:
     d = json.load(open('catalog.json', encoding='utf-8'))

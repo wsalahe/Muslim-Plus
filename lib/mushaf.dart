@@ -207,20 +207,21 @@ class MushafPageFace extends StatelessWidget {
               for (final line in all) {
                 if ((line as List).isNotEmpty) filled.add(line);
               }
-              final full = filled.length >= 12; // صفحات قصيرة (١ و٢): تملأ الصفحة بخط أكبر
-              final rows = full ? all : filled;
-              final n = rows.length;
-              // حجم خط واحد لكل صفحات المصحف: يعتمد على العرض فقط (أعرض سطر مطبوع
-              // في المصحف كله يحتاج عرضا = ٢٣.٢ × حجم الخط)، فلا تكبر صفحة عن أخرى.
-              final lineH = box.maxHeight / n;
-              var fs = box.maxWidth / 23.2;
+              // شبكة واحدة ثابتة: ١٥ سطرا بارتفاع واحد يملأ الصفحة، وحجم خط واحد
+              // للصفحة كلها. لا سطر يتكبّر أو يتصغّر عن غيره، والفراغ الزائد يقع
+              // في أسفل الصفحة كما في المطبوع، والصفحات القصيرة توسَّط رأسيا.
+              const slots = 15;
+              final lineH = box.maxHeight / slots;
+              var fs = box.maxWidth / 21.5;   // أعرض سطر مطبوع + هامش أمان
               if (fs * 1.45 > lineH) fs = lineH / 1.45;
               if (fs > fontSize) fs = fontSize;
-              if (!full && fs > fontSize * 1.5) fs = fontSize * 1.5;
               lastFit = fs;
               final blocks = <Widget>[];
-              for (final line in rows) {
-                final segs = line as List;
+              final padTop = filled.length < slots ? (slots - filled.length) ~/ 2 : 0;
+              var fi = 0;
+              for (var i = 0; i < slots; i++) {
+                final has = i >= padTop && fi < filled.length;
+                final segs = has ? filled[fi++] : const [];
                 if (segs.isEmpty) {
                   blocks.add(SizedBox(height: lineH));
                   continue;
@@ -236,38 +237,31 @@ class MushafPageFace extends StatelessWidget {
                 if (kind == 'b') {
                   blocks.add(SizedBox(
                     height: lineH,
-                    child: Center(child: Text(_basmala(), style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, color: ink, height: 1.4))),
+                    child: Center(child: Text(_basmala(), style: TextStyle(fontFamily: 'Amiri', fontSize: fs * .8, color: ink, height: 1.2))),
                   ));
                   continue;
                 }
-                // السطر المطبوع: مبرور إلى الحافتين. السطر القصير جدا (كآخر صفحة)
-                // يُوسَّط ولا يُشد، حتى لا تتفرق كلماته.
-                final nat = _natural(segs, fs);
-                final stretch = nat >= box.maxWidth * .55;
+                // سطر مطبوع: مبرور للحافتين. لو تجاوز العرض (سطر نادر كثيف) يُصغَّر
+                // هو وحده بنسبة صغيرة، لا يتغيّر مقاس بقية الصفحة.
+                var lfs = fs;
+                final nat = _natural(segs, lfs);
+                if (nat > box.maxWidth) lfs = lfs * box.maxWidth / nat;
+                final stretch = _natural(segs, lfs) >= box.maxWidth * .55;
                 blocks.add(SizedBox(
                   height: lineH,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: box.maxWidth,
-                      child: Row(
-                        textDirection: TextDirection.rtl,
-                        mainAxisAlignment: stretch ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: _tokens(segs, fs, ink, th),
-                      ),
-                    ),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    mainAxisAlignment: stretch ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: _tokens(segs, lfs, ink, th),
                   ),
                 ));
               }
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: blocks,
-                ),
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.max,
+                children: blocks,
               );
             }),
           ),
@@ -279,6 +273,7 @@ class MushafPageFace extends StatelessWidget {
   }
 }
 
+/// علامة رقم الآية: وردة مزخرفة كما في المصحف المطبوع، الرقم في قلبها.
 class AyahMark extends StatelessWidget {
   final int n;
   final Color ink;
@@ -287,14 +282,53 @@ class AyahMark extends StatelessWidget {
   const AyahMark({super.key, required this.n, required this.ink, required this.size, this.accent = gold});
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size * 1.25,
-      height: size * 1.25,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 1.4)),
-      child: Text(arabicDigits(n), style: TextStyle(fontFamily: 'Amiri', fontSize: size * (n > 99 ? .45 : .58), color: ink, height: 1.0)),
+    final d = size * 1.35;
+    return SizedBox(
+      width: d,
+      height: d,
+      child: CustomPaint(
+        painter: _RosettePainter(accent),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.only(top: d * .04),
+            child: Text(
+              arabicDigits(n),
+              style: TextStyle(fontFamily: 'Amiri', fontSize: size * (n > 99 ? .42 : .55), color: ink, height: 1.0),
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// وردة ثمانية البتلات حول دائرة، بإطارين رقيقين.
+class _RosettePainter extends CustomPainter {
+  final Color c;
+  _RosettePainter(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final ctr = Offset(s.width / 2, s.height / 2);
+    final r = s.width / 2;
+    final stroke = Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (s.width * .045).clamp(.8, 2.2);
+    final fill = Paint()..color = c.withValues(alpha: .10);
+    // بتلات
+    for (var i = 0; i < 8; i++) {
+      final a = i * math.pi / 4;
+      final p = Offset(ctr.dx + math.cos(a) * r * .62, ctr.dy + math.sin(a) * r * .62);
+      canvas.drawCircle(p, r * .30, fill);
+      canvas.drawCircle(p, r * .30, stroke);
+    }
+    canvas.drawCircle(ctr, r * .52, fill);
+    canvas.drawCircle(ctr, r * .52, stroke);
+    canvas.drawCircle(ctr, r * .44, stroke..strokeWidth = stroke.strokeWidth * .6);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RosettePainter old) => old.c != c;
 }
 
 class SurahBanner extends StatelessWidget {
@@ -324,24 +358,20 @@ class _BannerPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final gold = th.accent;
-    final r = RRect.fromRectAndRadius(Rect.fromLTWH(26, 2, s.width - 52, s.height - 4), const Radius.circular(8));
-    c.drawRRect(r, Paint()..color = th.solidBanner ? th.accent2 : gold.withValues(alpha: .13));
-    c.drawRRect(r, Paint()..color = gold..style = PaintingStyle.stroke..strokeWidth = 2);
-    c.drawRRect(r.deflate(4), Paint()..color = gold.withValues(alpha: .6)..style = PaintingStyle.stroke..strokeWidth = .9);
+    final band = Rect.fromLTWH(2, s.height * .18, s.width - 4, s.height * .64);
+    c.drawRRect(RRect.fromRectAndRadius(band, const Radius.circular(3)), Paint()..color = gold.withValues(alpha: .10));
+    c.drawRRect(RRect.fromRectAndRadius(band, const Radius.circular(3)), Paint()..color = gold..style = PaintingStyle.stroke..strokeWidth = 1.8);
+    c.drawRRect(RRect.fromRectAndRadius(band.deflate(3), const Radius.circular(2)), Paint()..color = gold.withValues(alpha: .7)..style = PaintingStyle.stroke..strokeWidth = .8);
+    // زخرفة طرفية: وردة صغيرة وخط أفقي رفيع على كل جانب
     for (final left in [true, false]) {
-      final cx = left ? 14.0 : s.width - 14;
+      final cx = left ? band.left + 14 : band.right - 14;
       final cy = s.height / 2;
-      final p = Path()
-        ..moveTo(cx, cy - 14)
-        ..lineTo(cx + 12, cy)
-        ..lineTo(cx, cy + 14)
-        ..lineTo(cx - 12, cy)
-        ..close();
-      c.drawPath(p, Paint()..color = gold.withValues(alpha: .25));
-      c.drawPath(p, Paint()..color = gold..style = PaintingStyle.stroke..strokeWidth = 1.6);
-      c.drawCircle(Offset(cx, cy), 3, Paint()..color = gold);
-      final lx = left ? 26.0 : s.width - 26;
-      c.drawLine(Offset(lx, cy), Offset(left ? 26 + 10 : s.width - 36, cy), Paint()..color = gold..strokeWidth = 1.2);
+      c.drawCircle(Offset(cx, cy), 6.5, Paint()..color = gold.withValues(alpha: .18));
+      c.drawCircle(Offset(cx, cy), 6.5, Paint()..color = gold..style = PaintingStyle.stroke..strokeWidth = 1.2);
+      c.drawCircle(Offset(cx, cy), 2.0, Paint()..color = gold);
+      final x0 = left ? cx + 11 : band.right - 11;
+      final x1 = left ? band.left + 44 : band.right - 44;
+      c.drawLine(Offset(x0, cy), Offset(x1, cy), Paint()..color = gold.withValues(alpha: .55)..strokeWidth = .9);
     }
   }
 
